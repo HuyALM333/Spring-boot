@@ -1,0 +1,71 @@
+<div th:fragment="userChat" xmlns:th="http://www.thymeleaf.org">
+<head>
+   
+    <title>Chat Support</title>
+    <link rel="stylesheet" href="css/cssUser/Chat.css">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+
+<div id="chat-widget">
+    <div id="chat-header" onclick="toggleChat()">
+        Chat Support
+    </div>
+    <div id="chat-body" style="display: none;">
+        <div id="messages"></div>
+        <input type="text" id="msgInput" placeholder="Nhập tin nhắn..." />
+        <button onclick="sendMessage()">Gửi</button>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    var CURRENT_USER_ID = [[${currentUser.id}]];
+    var CURRENT_USER_NAME = [[${currentUser.fullName}]];
+</script>
+
+<script>
+let socket = new SockJS('/ws');
+let stompClient = Stomp.over(socket);
+
+stompClient.connect({}, () => {
+    console.log('✅ Kết nối WebSocket thành công');
+    stompClient.subscribe('/topic/messages', function (msg) {
+        let message = JSON.parse(msg.body);
+        renderMessage(message);
+    });
+});
+
+function toggleChat() {
+    const body = document.getElementById('chat-body');
+    body.style.display = body.style.display === 'none' ? 'flex' : 'none';
+}
+
+function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const content = input.value.trim();
+    if (!content) return;
+
+    const message = {
+        sender: { id: CURRENT_USER_ID, fullName: CURRENT_USER_NAME },
+        content: content
+    };
+
+    stompClient.send("/app/chat", {}, JSON.stringify(message));
+    input.value = '';
+}
+
+function renderMessage(message) {
+    const messagesDiv = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.classList.add('message');
+    div.classList.add(message.sender.id === CURRENT_USER_ID ? 'user' : 'admin');
+    div.innerHTML = `<strong>${message.sender.fullName}:</strong> ${message.content}`;
+    messagesDiv.appendChild(div);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+</script>
+
+</body>
+
+</div> 

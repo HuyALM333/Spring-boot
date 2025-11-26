@@ -1,0 +1,174 @@
+
+    .banner-container {
+      position: relative;
+      width: 100%;
+      height: 50vh; /* 50% chiều cao màn hình */
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .banner-slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 50px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .banner-slide.active {
+      opacity: 1;
+    }
+    
+    .banner-text {
+      flex: 1;
+      color: white;
+      z-index: 2;
+      padding-right: 30px;
+    }
+    
+    .banner-title {
+      font-size: 3rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .banner-subtitle {
+      font-size: 1.4rem;
+      margin-bottom: 25px;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+    
+    .banner-image {
+      flex: 1.2;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .banner-image img {
+      max-width: 100%;
+      max-height: 80%;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      object-fit: contain;
+    }
+    
+    .banner-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.8);
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background 0.3s;
+      z-index: 3;
+    }
+    
+    .banner-nav:hover {
+      background: rgba(255,255,255,1);
+    }
+    
+    .banner-prev {
+      left: 20px;
+    }
+    
+    .banner-next {
+      right: 20px;
+    }
+    
+    .banner-indicators {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+    }
+    
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .indicator.active {
+      background: rgba(255,255,255,1);
+    }
+    
+    .no-banners {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-align: center;
+      padding: 80px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      height: 50vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .no-banners h2 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+    
+    .no-banners p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    
+    /* Responsive cho mobile */
+    @media (max-width: 768px) {
+      .banner-container {
+        height: 60vh;
+      }
+      
+      .banner-slide {
+        flex-direction: column;
+        padding: 20px;
+        text-align: center;
+      }
+      
+      .banner-text {
+        padding-right: 0;
+        margin-bottom: 20px;
+      }
+      
+      .banner-title {
+        font-size: 2rem;
+      }
+      
+      .banner-subtitle {
+        font-size: 1.1rem;
+      }
+      
+      .banner-image {
+        flex: 1;
+      }
+      
+      .no-banners {
+        height: 60vh;
+        padding: 40px 20px;
+      }
+    }

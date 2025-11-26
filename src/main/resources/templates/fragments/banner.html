@@ -1,0 +1,75 @@
+<!-- Fragment Banner ShopFashion -->
+<div th:fragment="banners">
+  <!-- CSS cho banner -->
+    <link rel="stylesheet" th:href="@{/css/cssUser/banner.css}">
+
+  <section class="banner-section mb-4">
+    <!-- Hiển thị banner từ cơ sở dữ liệu -->
+    <div th:if="${banners != null && !banners.isEmpty()}" class="banner-container" id="bannerContainer">
+      
+      <!-- Render từng banner slide -->
+      <div th:each="banner, iterStat : ${banners}" 
+           th:class="${iterStat.first} ? 'banner-slide active' : 'banner-slide'"
+           th:attr="data-slide=${iterStat.index}">
+        <div class="banner-text">
+          <h1 class="banner-title" th:text="${banner.title}">Tiêu đề Banner</h1>
+          <p class="banner-subtitle" th:text="${banner.subtitle}">Mô tả chi tiết banner</p>
+        </div>
+        <div class="banner-image">
+          <img th:src="@{${banner.imageUrl}}" 
+               th:alt="${banner.title}"
+               onerror="this.src='https://via.placeholder.com/300x250/4a90e2/ffffff?text=ShopFashion+Banner'">
+        </div>
+      </div>
+
+      <!-- Nút điều hướng -->
+      <button th:if="${banners.size() > 1}" class="banner-nav banner-prev" onclick="previousSlide()">
+        &#8249;
+      </button>
+      <button th:if="${banners.size() > 1}" class="banner-nav banner-next" onclick="nextSlide()">
+        &#8250;
+      </button>
+
+      <!-- Dấu chấm chỉ báo -->
+      <div th:if="${banners.size() > 1}" class="banner-indicators">
+        <span th:each="banner, iterStat : ${banners}"
+              th:class="${iterStat.first} ? 'indicator active' : 'indicator'"
+              th:attr="onclick=|currentSlide(${iterStat.index})|">
+        </span>
+      </div>
+    </div>
+
+    <!-- Fallback khi không có banner -->
+    <div th:if="${banners == null || banners.isEmpty()}" class="no-banners">
+      <h2>🎨 Chào mừng đến ShopFashion</h2>
+      <p>Khám phá bộ sưu tập thời trang tuyệt vời của chúng tôi!</p>
+    </div>
+  </section>
+
+  <!-- JavaScript đơn giản cho banner -->
+  <script>
+    let current = 0;
+    const slides = document.querySelectorAll('.banner-slide');
+    const total = slides.length;
+
+    function showSlide() {
+      slides.forEach(s => s.classList.remove('active'));
+      if (slides[current]) slides[current].classList.add('active');
+    }
+
+    function nextSlide() {
+      current = (current + 1) % total;
+      showSlide();
+    }
+
+    function previousSlide() {
+      current = (current - 1 + total) % total;
+      showSlide();
+    }
+
+    // Tự động chuyển sau 4 giây
+    if (total > 1) {
+      setInterval(nextSlide, 4000);
+    }
+  </script>
+</div>

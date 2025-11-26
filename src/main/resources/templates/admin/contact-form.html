@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' - Admin'">Form Liên hệ - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/cssAdmin/layout.css}">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div th:replace="admin/fragments/admin-layout :: sidebar"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- Top Navbar -->
+        <div th:replace="admin/fragments/admin-layout :: topNavbar"></div>
+        
+        <div class="container-fluid">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-envelope text-primary"></i> 
+                    <span th:text="${contact.id != null && contact.id > 0 ? 'Sửa Liên hệ' : 'Thêm Liên hệ Mới'}">Form Liên hệ</span>
+                </h2>
+                <a href="/admin/contacts" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle"></i> 
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle"></i> 
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-edit"></i>
+                                <span th:text="${contact.id != null && contact.id > 0 ? 'Chỉnh sửa thông tin liên hệ' : 'Thêm thông tin liên hệ mới'}">Thông tin liên hệ</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="${contact.id != null && contact.id > 0 ? '/admin/contacts/edit/' + contact.id : '/admin/contacts/add'}" 
+                                  method="post" 
+                                  th:object="${contact}">
+                                
+                                <!-- Tên -->
+                                <div class="form-group">
+                                    <label for="name">
+                                        <i class="fas fa-user"></i> Tên <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="name" 
+                                           th:field="*{name}" 
+                                           placeholder="Nhập tên người liên hệ"
+                                           required>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="form-group">
+                                    <label for="email">
+                                        <i class="fas fa-envelope"></i> Email <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           th:field="*{email}" 
+                                           placeholder="Nhập địa chỉ email"
+                                           required>
+                                </div>
+
+                                <!-- Message -->
+                                <div class="form-group">
+                                    <label for="message">
+                                        <i class="fas fa-comment"></i> Tin nhắn <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" 
+                                              id="message" 
+                                              th:field="*{message}" 
+                                              rows="5" 
+                                              placeholder="Nhập nội dung tin nhắn"
+                                              required 
+                                              minlength="10" 
+                                              maxlength="500"></textarea>
+                                </div>
+
+                                <!-- Buttons -->
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <button type="submit" class="btn btn-primary btn-block">
+                                                <i class="fas fa-save"></i>
+                                                <span th:text="${contact.id != null && contact.id > 0 ? 'Cập nhật' : 'Thêm mới'}">Lưu</span>
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <a href="/admin/contacts" class="btn btn-secondary btn-block">
+                                                <i class="fas fa-times"></i> Hủy bỏ
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <div th:replace="admin/fragments/admin-layout :: scripts"></div>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - ShopFashion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-login-container {
+            background: white;
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        .admin-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .admin-logo h2 {
+            color: #667eea;
+            font-weight: bold;
+        }
+        .admin-logo i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-admin {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+            width: 100%;
+        }
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .back-to-site {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .back-to-site a {
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-logo">
+            <i class="fas fa-shield-alt"></i>
+            <h2>Admin Panel</h2>
+            <p class="text-muted">Đăng nhập quản trị hệ thống</p>
+        </div>
+        
+        <!-- Error Messages -->
+        <div th:if="${param.error}" class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i> 
+            <span th:if="${param.error[0] == 'admin'}">
+                Admin phải đăng nhập qua trang admin riêng!
+            </span>
+            <span th:unless="${param.error[0] == 'admin'}">
+                Email hoặc mật khẩu admin không đúng!
+            </span>
+        </div>
+        
+        <div th:if="${param.logout}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i> Đăng xuất thành công!
+        </div>
+        
+        <!-- Login Form -->
+        <form th:action="@{/admin/login}" method="post">
+            <div class="form-group">
+                <label for="email">
+                    <i class="fas fa-envelope"></i> Email Admin
+                </label>
+                <input type="email" 
+                       id="email" 
+                       name="username" 
+                       class="form-control" 
+                       placeholder="Email Admin"
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Mật khẩu
+                </label>
+                <input type="password" 
+                       id="password" 
+                       name="password" 
+                       class="form-control" 
+                       placeholder="••••••••"
+                       required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-admin">
+                <i class="fas fa-sign-in-alt"></i> Đăng nhập Admin
+            </button>
+        </form>
+        
+        <div class="back-to-site">
+            <a href="/">
+                <i class="fas fa-arrow-left"></i> Về trang chủ
+            </a>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

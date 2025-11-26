@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' - Admin'">Chi tiết Liên hệ - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/cssAdmin/layout.css}">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div th:replace="admin/fragments/admin-layout :: sidebar"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+     
+        <div class="container-fluid">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-eye text-primary"></i> Chi tiết Liên hệ</h2>
+                <div>
+                    <a th:href="@{/admin/contacts/edit/{id}(id=${contact.id})}" class="btn btn-warning mr-2">
+                        <i class="fas fa-edit"></i> Sửa
+                    </a>
+                    <a href="/admin/contacts" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-info-circle"></i> Thông tin chi tiết</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Contact Info -->
+                            <div class="row mb-3">
+                                <div class="col-sm-3"><strong><i class="fas fa-hashtag"></i> ID:</strong></div>
+                                <div class="col-sm-9"><span class="badge badge-secondary" th:text="${contact.id}">1</span></div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-sm-3"><strong><i class="fas fa-user"></i> Tên:</strong></div>
+                                <div class="col-sm-9"><span th:text="${contact.name}">Tên người liên hệ</span></div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-sm-3"><strong><i class="fas fa-envelope"></i> Email:</strong></div>
+                                <div class="col-sm-9">
+                                    <a th:href="'mailto:' + ${contact.email}" th:text="${contact.email}" class="text-primary">email@example.com</a>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-sm-3"><strong><i class="fas fa-comment"></i> Tin nhắn:</strong></div>
+                                <div class="col-sm-9">
+                                    <div class="bg-light p-3 rounded">
+                                        <p th:text="${contact.message}" style="white-space: pre-wrap; margin-bottom: 0;">Nội dung tin nhắn...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0"><i class="fas fa-cogs"></i> Hành động</h6>
+                        </div>
+                        <div class="card-body">
+                            <a th:href="@{/admin/contacts/edit/{id}(id=${contact.id})}" class="btn btn-warning btn-block mb-2">
+                                <i class="fas fa-edit"></i> Chỉnh sửa
+                            </a>
+                            
+                            <a th:href="'mailto:' + ${contact.email}" class="btn btn-info btn-block mb-2">
+                                <i class="fas fa-reply"></i> Trả lời email
+                            </a>
+
+                            <form th:action="@{/admin/contacts/delete/{id}(id=${contact.id})}" method="post" 
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa liên hệ này?')">
+                                <button type="submit" class="btn btn-danger btn-block">
+                                    <i class="fas fa-trash"></i> Xóa liên hệ
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <div th:replace="admin/fragments/admin-layout :: scripts"></div>
+
+</body>
+</html>

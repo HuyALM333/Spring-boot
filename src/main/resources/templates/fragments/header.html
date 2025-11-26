@@ -1,0 +1,131 @@
+<!-- fragments/header.html -->
+<div th:fragment="siteHeader" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Custom CSS for Beautiful Header -->
+    <link rel="stylesheet" th:href="@{/css/cssUser/header.css}">
+
+    <header>
+        <nav class="navbar navbar-expand-lg modern-header">
+            <div class="container">
+
+                <!-- Logo với icon -->
+                <a class="navbar-brand" th:href="@{/}">
+                    <i class="fas fa-tshirt"></i>
+                    ShopFashion
+                </a>
+
+                <!-- Toggle button cho mobile -->
+                <button class="navbar-toggler" type="button" data-toggle="collapse"
+                        data-target="#navbarNav" aria-controls="navbarNav"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Menu chính -->
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav mr-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/}" title="Trang Chủ" data-toggle="tooltip" data-placement="bottom">
+                                <i class="fas fa-home"></i> 
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/quanao}" title="Quần Áo" data-toggle="tooltip" data-placement="bottom">
+                                <i class="fas fa-tshirt"></i> 
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/tuixach}" title="Phụ Kiện" data-toggle="tooltip" data-placement="bottom">
+                                <i class="fas fa-shopping-bag"></i> 
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/about}" title="Về Chúng Tôi" data-toggle="tooltip" data-placement="bottom">
+                                <i class="fas fa-info-circle"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/lienhe}" title="Liên Hệ" data-toggle="tooltip" data-placement="bottom">
+                                <i class="fas fa-phone"></i>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Thanh tìm kiếm -->
+                    <form class="search-form" th:action="@{/}" method="get">
+                        <input type="text" 
+                               name="keyword"
+                               id="searchInput" 
+                               class="search-input" 
+                               placeholder="Tìm kiếm sản phẩm..." 
+                               th:value="${keyword}"
+                               autocomplete="off">
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+
+
+
+                        <!-- User Actions Menu -->
+                        <ul class="navbar-nav user-actions">
+                            <!-- Hiển thị khi chưa đăng nhập -->
+                            <li class="nav-item" sec:authorize="!isAuthenticated()">
+                                <a class="nav-link auth-link" th:href="@{/register}" title="Đăng Ký" data-toggle="tooltip" data-placement="bottom">
+                                    <i class="fas fa-user-plus"></i> 
+                                    <span class="d-none d-lg-inline">Đăng ký</span>
+                                </a>
+                            </li>
+                            <li class="nav-item" sec:authorize="!isAuthenticated()">
+                                <a class="nav-link auth-link" th:href="@{/login}" title="Đăng Nhập" data-toggle="tooltip" data-placement="bottom">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    <span class="d-none d-lg-inline">Đăng nhập</span>
+                                </a>
+                            </li>
+                            
+                            <!-- Giỏ hàng (hiển thị luôn) -->
+                            <li class="nav-item">
+                                <a class="nav-link cart-link" th:href="@{/cart}" title="Giỏ hàng" data-toggle="tooltip" data-placement="bottom">
+                                    <div class="cart-icon-wrapper">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span class="cart-badge" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+                                        <div class="cart-glow"></div>
+                                    </div>
+                                </a>
+                            </li>
+                            
+                            <!-- Hiển thị khi đã đăng nhập -->
+                            <li class="nav-item" sec:authorize="isAuthenticated()">
+                                <a class="nav-link auth-link" th:href="@{/profile}" title="Thông tin cá nhân">
+                                    <i class="fas fa-user-circle"></i>
+                                    <span class="d-none d-lg-inline" th:text="${currentUser != null ? currentUser.name : 'User'}">User</span>
+                                </a>
+                            </li>
+                            
+                           
+                            
+                            <!-- Nút đăng xuất -->
+                            <li class="nav-item" sec:authorize="isAuthenticated()">
+                                <form th:action="@{/logout}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link auth-link" 
+                                            title="Đăng xuất" style="border: none; background: none; padding: 0.5rem 0.75rem;"
+                                            onclick="return confirm('Bạn có muốn đăng xuất không?')">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        <span class="d-none d-lg-inline">Đăng xuất</span>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <!-- JavaScript file for header functionality -->
+    <script th:src="@{/js/jsUser/header-tooltip.js}"></script>
+    
+    
+</div>

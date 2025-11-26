@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa User</title>
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+     <link rel="stylesheet" th:href="@{/css/cssAdmin/layout.css}">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div th:replace="admin/fragments/admin-layout :: sidebar"></div>
+    
+    <div class="main-content" id="mainContent">
+        <div th:replace="admin/fragments/admin-layout :: topNavbar"></div>
+     
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4>Chỉnh sửa User</h4>
+                        <a th:href="@{/admin/users}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <!-- Alert messages -->
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        
+                        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <span th:text="${success}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        
+                        <!-- Debug info alert -->
+                        <div th:if="${debugInfo}" class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Debug Info:</strong> <span th:text="${debugInfo}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        
+                        <form th:action="@{/admin/users/edit/{id}(id=${user.id})}" th:object="${user}" method="post" id="userEditForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="fullName" class="form-label">Họ và Tên *</label>
+                                        <input type="text" class="form-control" id="fullName" 
+                                               th:field="*{fullName}" 
+                                               th:class="${#fields.hasErrors('fullName')} ? 'form-control is-invalid' : 'form-control'" 
+                                               required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email *</label>
+                                        <input type="email" class="form-control" id="email" 
+                                               th:field="*{email}"
+                                               th:class="${#fields.hasErrors('email')} ? 'form-control is-invalid' : 'form-control'" 
+                                               required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="phone" class="form-label">Số điện thoại</label>
+                                        <input type="tel" class="form-control" id="phone" 
+                                               th:field="*{phone}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="address" class="form-label">Địa chỉ</label>
+                                        <input type="text" class="form-control" id="address" 
+                                               th:field="*{address}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label">Mật khẩu mới (để trống nếu không đổi)</label>
+                                        <input type="password" class="form-control" id="password" 
+                                               th:field="*{password}" placeholder="Nhập mật khẩu mới...">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID User</label>
+                                        <input type="text" class="form-control" th:value="${user.id}" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="role" class="form-label">Role</label>
+                                        <select class="form-select" id="role" th:field="*{role}"
+                                                th:class="${#fields.hasErrors('role')} ? 'form-select is-invalid' : 'form-select'">
+                                            <option th:each="roleOption : ${roles}" 
+                                                    th:value="${roleOption}" 
+                                                    th:text="${roleOption.name()}"
+                                                    th:selected="${roleOption == user.role}">
+                                            </option>
+                                        </select>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="status" class="form-label">Trạng thái</label>
+                                        <select class="form-select" id="status" th:field="*{status}">
+                                            <option th:each="statusOption : ${statuses}" 
+                                                    th:value="${statusOption}" 
+                                                    th:text="${statusOption.name()}"
+                                                    th:selected="${statusOption == user.status}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="emailVerified" 
+                                           th:field="*{emailVerified}">
+                                    <label class="form-check-label" for="emailVerified">
+                                        Email đã được xác thực
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a th:href="@{/admin/users}" class="btn btn-secondary me-md-2">Hủy</a>
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-save"></i> Cập nhật User
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced debug script to persist logs across page reloads
+        (function() {
+            'use strict';
+            
+            try {
+                // Wait for DOM to be fully loaded
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initDebug);
+                } else {
+                    initDebug();
+                }
+                
+                function initDebug() {
+                    const form = document.getElementById('userEditForm');
+                    const roleSelect = document.getElementById('role');
+                    const statusSelect = document.getElementById('status');
+                    
+                    if (!form || !roleSelect || !statusSelect) {
+                        console.log('🚨 [USER-EDIT] Missing form elements');
+                        return;
+                    }
+                    
+                    // Show any stored debug info from previous submission
+                    const storedDebugInfo = sessionStorage.getItem('userEditDebugInfo');
+                    if (storedDebugInfo) {
+                        setTimeout(() => {
+                            alert('Debug Info từ lần submit trước:\n' + storedDebugInfo);
+                            sessionStorage.removeItem('userEditDebugInfo');
+                        }, 500);
+                    }
+                    
+                    console.log('🔍 [USER-EDIT] Form initialized - Current values:');
+                    console.log('Role:', roleSelect.value);
+                    console.log('Status:', statusSelect.value);
+                    
+                    // Add form validation and debug info storage
+                    form.addEventListener('submit', function(e) {
+                        try {
+                            const roleValue = roleSelect.value;
+                            const statusValue = statusSelect.value;
+                            const currentTime = new Date().toLocaleTimeString();
+                            
+                            const debugInfo = `[${currentTime}] Submitting form:
+Role: ${roleValue}
+Status: ${statusValue}
+Form action: ${form.action}
+Form method: ${form.method}`;
+                            
+                            console.log('🔍 [USER-EDIT] ' + debugInfo);
+                            
+                            // Store debug info in sessionStorage to survive page reload
+                            sessionStorage.setItem('userEditDebugInfo', debugInfo);
+                            
+                            // Alert current values before submit
+                            if (confirm(`Xác nhận cập nhật với:\nRole: ${roleValue}\nStatus: ${statusValue}\n\nBấm OK để tiếp tục, Cancel để hủy.`)) {
+                                // Disable submit button to prevent double submission
+                                const submitBtn = form.querySelector('button[type="submit"]');
+                                if (submitBtn) {
+                                    submitBtn.disabled = true;
+                                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang cập nhật...';
+                                }
+                            } else {
+                                e.preventDefault();
+                                return false;
+                            }
+                            
+                        } catch (err) {
+                            console.error('🚨 [USER-EDIT] Form submit error:', err);
+                        }
+                    });
+                    
+                    // Debug role change
+                    roleSelect.addEventListener('change', function(e) {
+                        try {
+                            console.log('🔍 [USER-EDIT] Role Changed to:', e.target.value);
+                            
+                            // Show immediate feedback
+                            const feedback = document.createElement('div');
+                            feedback.className = 'alert alert-info alert-dismissible fade show mt-2';
+                            feedback.innerHTML = `
+                                <i class="fas fa-info-circle me-2"></i>
+                                Role đã thay đổi thành: <strong>${e.target.value}</strong>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            `;
+                            
+                            // Insert after role select
+                            e.target.parentElement.appendChild(feedback);
+                            
+                            // Auto remove after 3 seconds
+                            setTimeout(() => {
+                                if (feedback.parentElement) {
+                                    feedback.remove();
+                                }
+                            }, 3000);
+                            
+                        } catch (err) {
+                            console.error('🚨 [USER-EDIT] Role change error:', err);
+                        }
+                    });
+                    
+                    // Debug status change
+                    statusSelect.addEventListener('change', function(e) {
+                        try {
+                            console.log('🔍 [USER-EDIT] Status Changed to:', e.target.value);
+                            
+                            // Show immediate feedback
+                            const feedback = document.createElement('div');
+                            feedback.className = 'alert alert-info alert-dismissible fade show mt-2';
+                            feedback.innerHTML = `
+                                <i class="fas fa-info-circle me-2"></i>
+                                Status đã thay đổi thành: <strong>${e.target.value}</strong>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            `;
+                            
+                            // Insert after status select
+                            e.target.parentElement.appendChild(feedback);
+                            
+                            // Auto remove after 3 seconds
+                            setTimeout(() => {
+                                if (feedback.parentElement) {
+                                    feedback.remove();
+                                }
+                            }, 3000);
+                            
+                        } catch (err) {
+                            console.error('🚨 [USER-EDIT] Status change error:', err);
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('🚨 [USER-EDIT] Script initialization error:', error);
+            }
+        })();
+    </script>
+</body>
+</html>

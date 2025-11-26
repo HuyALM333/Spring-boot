@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/cssAdmin/layout.css}">
+</head>
+<body>
+
+    <!-- Nhúng Sidebar fragment -->
+    <div th:replace="admin/fragments/admin-layout :: sidebar"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- Nhúng Top Navbar fragment -->
+        <div th:replace="admin/fragments/admin-layout :: topNavbar"></div>
+        
+        <!-- Dashboard Content -->
+        <div class="container-fluid">
+            <h2><i class="fas fa-chart-line text-primary"></i> Dashboard</h2>
+            
+            <!-- Statistics Cards -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Tổng Banner</h6>
+                                    <h2 class="mb-0" th:text="${totalBanners} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-primary text-white rounded-circle p-3">
+                                    <i class="fas fa-image fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Liên hệ mới</h6>
+                                    <h2 class="mb-0" th:text="${totalContacts} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-success text-white rounded-circle p-3">
+                                    <i class="fas fa-envelope fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Tin nhắn</h6>
+                                    <h2 class="mb-0" th:text="${totalMessages} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-warning text-white rounded-circle p-3">
+                                    <i class="fas fa-comments fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Người dùng</h6>
+                                    <h2 class="mb-0" th:text="${totalUsers} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-info text-white rounded-circle p-3">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Second Row of Statistics -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Sản phẩm</h6>
+                                    <h2 class="mb-0" th:text="${totalProducts} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-secondary text-white rounded-circle p-3">
+                                    <i class="fas fa-box fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activities -->
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-chart-area"></i> Hoạt động gần đây</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">Chưa có hoạt động nào được ghi nhận.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-tasks"></i> Nhiệm vụ</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Kiểm tra banner mới
+                                    <span class="badge badge-primary" th:text="${totalBanners}">0</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Trả lời liên hệ
+                                    <span class="badge badge-warning" th:text="${totalContacts}">0</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Cập nhật sản phẩm
+                                    <span class="badge badge-success" th:text="${totalProducts}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhúng Scripts fragment -->
+    <div th:replace="admin/fragments/admin-layout :: scripts"></div>
+
+</body>
+</html>

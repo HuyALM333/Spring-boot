@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng - My Project</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .cart-container {
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+        .cart-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #fff;
+        }
+        .cart-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+        }
+        .btn-quantity {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: 1px solid #ccc;
+            background: #f8f9fa;
+        }
+        .cart-summary {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            position: sticky;
+            top: 20px;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 50px;
+        }
+        .empty-cart i {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+        .breadcrumb {
+            background-color: transparent;
+            padding: 0;
+            margin-bottom: 30px;
+        }
+        .total-section {
+            border-top: 2px solid #007bff;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        .btn-checkout {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+            border-radius: 25px;
+        }
+        .btn-checkout:hover {
+            background: linear-gradient(45deg, #0056b3, #007bff);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+    <div class="container cart-container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" class="text-primary">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
+            </ol>
+        </nav>
+
+        <!-- Page Title -->
+        <div class="row">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-shopping-cart text-primary"></i> 
+                    Giỏ Hàng Của Bạn
+                </h2>
+            </div>
+        </div>
+
+        <!-- Message for not logged in -->
+        <div th:if="${message}" class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> <span th:text="${message}"></span>
+            <button type="button" class="close" data-dismiss="alert">
+                <span>&times;</span>
+            </button>
+        </div>
+
+        <!-- Cart Content -->
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <!-- Empty Cart -->
+                <div th:if="${cartItems == null or #lists.isEmpty(cartItems)}" class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h4>Giỏ hàng của bạn đang trống</h4>
+                    <p class="text-muted">Hãy thêm sản phẩm vào giỏ hàng để tiếp tục mua sắm!</p>
+                    <a href="/" class="btn btn-primary btn-lg mt-3">
+                        <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+                    </a>
+                </div>
+
+                <!-- Cart Items List -->
+                <div th:if="${cartItems != null and not #lists.isEmpty(cartItems)}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><span th:text="${#lists.size(cartItems)}">0</span> sản phẩm trong giỏ hàng</h5>
+                        <form th:action="@{/cart/clear}" method="post" 
+                              onsubmit="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash"></i> Xóa tất cả
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Cart Item -->
+                    <div th:each="itemData : ${cartItems}" class="cart-item">
+                        <div class="row align-items-center">
+                            <!-- Product Image -->
+                            <div class="col-md-2">
+                                <!-- <img th:src="@{'/images/' + ${itemData.product.defaultImage}}" 
+                                     th:alt="${itemData.product.name}"
+                                     src="/images/default-product.jpg" 
+                                     alt="Product Image" 
+                                     class="img-fluid"> -->
+                                     <img th:src="${itemData.product.defaultImage}" 
+                                        alt="Product Image" 
+                                        id="mainImage"
+                                        onerror="this.src='https://i.postimg.cc/nV12wqGR/images.jpg'">
+                            </div>
+                            
+                            <!-- Product Info -->
+                            <div class="col-md-4">
+                                <h6 class="mb-1" th:text="${itemData.product.name}">Tên sản phẩm</h6>
+                                <small class="text-muted">ID: <span th:text="${itemData.cartItem.variantId}">0</span></small>
+                                <br>
+                                <small class="text-success">
+                                    <i class="fas fa-check-circle"></i> Còn hàng
+                                </small>
+                            </div>
+                            
+                            <!-- Price -->
+                            <div class="col-md-2 text-center">
+                                <strong class="text-primary" 
+                                        th:text="${#numbers.formatCurrency(itemData.cartItem.priceAtAdd)} + ' VNĐ'">
+                                    0 VNĐ
+                                </strong>
+                            </div>
+                            
+                            <!-- Quantity Controls -->
+                            <div class="col-md-2">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <button type="button" class="btn btn-quantity" 
+                                            th:onclick="'updateQuantity(' + ${itemData.cartItem.variantId} + ', -1)'">-</button>
+                                    <input type="number" class="form-control quantity-input mx-1" 
+                                           th:value="${itemData.cartItem.quantity}" 
+                                           th:data-product-id="${itemData.cartItem.variantId}"
+                                           th:data-price="${itemData.cartItem.priceAtAdd}"
+                                           min="1" max="99" 
+                                           onchange="updateQuantityInput(this)">
+                                    <button type="button" class="btn btn-quantity" 
+                                            th:onclick="'updateQuantity(' + ${itemData.cartItem.variantId} + ', 1)'">+</button>
+                                </div>
+                                
+                                <!-- Hidden form để submit cập nhật -->
+                                <form th:action="@{'/cart/update/' + ${itemData.cartItem.variantId}}" method="post" 
+                                      th:id="'updateForm_' + ${itemData.cartItem.variantId}" style="display: none;">
+                                    <input type="hidden" name="quantity" th:id="'hiddenQuantity_' + ${itemData.cartItem.variantId}">
+                                </form>
+                            </div>
+                            
+                            <!-- Subtotal & Remove -->
+                            <div class="col-md-2 text-right">
+                                <div class="mb-2">
+                                    <strong th:text="${#numbers.formatCurrency(itemData.cartItem.priceAtAdd * itemData.cartItem.quantity)} + ' VNĐ'">
+                                        0 VNĐ
+                                    </strong>
+                                </div>
+                                <form th:action="@{'/cart/remove/' + ${itemData.cartItem.variantId}}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="col-lg-4" th:if="${cartItems != null and not #lists.isEmpty(cartItems)}">
+                <div class="cart-summary">
+                    <h5 class="mb-3">
+                        <i class="fas fa-receipt"></i> Tóm tắt đơn hàng
+                    </h5>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Số lượng sản phẩm:</span>
+                        <span th:text="${#lists.size(cartItems)}">0</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính:</span>
+                        <span th:text="${#numbers.formatCurrency(total)} + ' VNĐ'">0 VNĐ</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí vận chuyển:</span>
+                        <span class="text-success">Miễn phí</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="total-section">
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Tổng cộng:</strong>
+                            <strong class="text-primary h5" 
+                                    th:text="${#numbers.formatCurrency(total)} + ' VNĐ'">
+                                0 VNĐ
+                            </strong>
+                        </div>
+                        
+                        <button type="button" class="btn btn-checkout btn-primary btn-block btn-lg mb-3">
+                            <i class="fas fa-credit-card"></i> Thanh toán
+                        </button>
+                        
+                        <a href="/" class="btn btn-outline-secondary btn-block">
+                            <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+                        </a>
+                    </div>
+                    
+                    <!-- Promo Code -->
+                    <div class="mt-4">
+                        <h6><i class="fas fa-tag"></i> Mã giảm giá</h6>
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Nhập mã giảm giá">
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-primary" type="button">
+                                    Áp dụng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Cập nhật số lượng từ nút +/-
+        function updateQuantity(productId, change) {
+            const input = document.querySelector(`input[data-product-id="${productId}"]`);
+            let currentValue = parseInt(input.value) || 1;
+            let newValue = currentValue + change;
+            
+            if (newValue < 1) newValue = 1;
+            if (newValue > 99) newValue = 99;
+            
+            input.value = newValue;
+            
+            // Cập nhật hiển thị giá
+            updatePriceDisplay(productId, newValue);
+            
+            // Submit form cập nhật
+            submitQuantityUpdate(productId, newValue);
+        }
+
+        // Cập nhật số lượng từ input trực tiếp
+        function updateQuantityInput(input) {
+            const productId = input.dataset.productId;
+            const quantity = parseInt(input.value) || 1;
+            
+            if (quantity < 1) {
+                input.value = 1;
+                return;
+            }
+            if (quantity > 99) {
+                input.value = 99;
+                return;
+            }
+            
+            // Cập nhật hiển thị giá
+            updatePriceDisplay(productId, quantity);
+            
+            // Submit form cập nhật sau delay
+            clearTimeout(window.updateTimeout);
+            window.updateTimeout = setTimeout(() => {
+                submitQuantityUpdate(productId, quantity);
+            }, 1000); // Delay 1 giây để tránh spam request
+        }
+
+        // Cập nhật hiển thị giá theo số lượng
+        function updatePriceDisplay(productId, quantity) {
+            const input = document.querySelector(`input[data-product-id="${productId}"]`);
+            const price = parseFloat(input.dataset.price);
+            const subtotal = price * quantity;
+            
+            // Tìm và cập nhật subtotal của sản phẩm này
+            const cartItem = input.closest('.cart-item');
+            const subtotalElement = cartItem.querySelector('.col-md-2.text-right strong');
+            if (subtotalElement) {
+                subtotalElement.textContent = new Intl.NumberFormat('vi-VN').format(subtotal) + ' VNĐ';
+            }
+            
+            // Cập nhật tổng tiền
+            updateTotalPrice();
+        }
+
+        // Cập nhật tổng tiền của toàn bộ giỏ hàng
+        function updateTotalPrice() {
+            let total = 0;
+            
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                const quantity = parseInt(input.value) || 0;
+                const price = parseFloat(input.dataset.price) || 0;
+                total += quantity * price;
+            });
+            
+            // Cập nhật hiển thị tổng tiền
+            document.querySelectorAll('.total-section .h5').forEach(el => {
+                el.textContent = new Intl.NumberFormat('vi-VN').format(total) + ' VNĐ';
+            });
+            
+            // Cập nhật tạm tính
+            document.querySelector('.cart-summary .d-flex:nth-child(2) span:last-child').textContent = 
+                new Intl.NumberFormat('vi-VN').format(total) + ' VNĐ';
+        }
+
+        // Submit form cập nhật số lượng
+        function submitQuantityUpdate(productId, quantity) {
+            const form = document.getElementById(`updateForm_${productId}`);
+            const hiddenInput = document.getElementById(`hiddenQuantity_${productId}`);
+            
+            if (form && hiddenInput) {
+                hiddenInput.value = quantity;
+                form.submit();
+            }
+        }
+
+        // Checkout function
+        $('.btn-checkout').click(function() {
+            // TODO: Implement checkout logic
+            alert('Chức năng thanh toán đang được phát triển!');
+        });
+
+        // Auto dismiss alerts
+        setTimeout(function() {
+            $('.alert').alert('close');
+        }, 5000);
+    </script>
+</body>
+</html>

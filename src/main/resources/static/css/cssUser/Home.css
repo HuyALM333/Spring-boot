@@ -1,0 +1,222 @@
+/* ========== RESPONSIVE PRODUCT GRID LAYOUT ========== */
+
+/* Container for products */
+.container.mt-5 {
+    padding: 20px;
+    max-width: 1400px;
+}
+
+/* Product Grid - 4 columns on large screens, 3 on medium, 2 on small */
+.product-grid {
+    display: grid;
+    gap: 24px;
+    padding: 20px 0;
+}
+
+/* Desktop: 4 sản phẩm mỗi hàng */
+@media (min-width: 1200px) {
+    .product-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Laptop/Tablet lớn: 3 sản phẩm mỗi hàng */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .product-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Mobile/Tablet nhỏ: 2 sản phẩm mỗi hàng */
+@media (max-width: 767px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+}
+
+/* Very small mobile: 1 sản phẩm mỗi hàng */
+@media (max-width: 480px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+/* ========== PRODUCT CARD STYLING ========== */
+.product-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    position: relative;
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    border-color: rgba(102, 126, 234, 0.2);
+}
+
+.product-card img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.product-card:hover img {
+    transform: scale(1.05);
+}
+
+/* ========== DISCOUNT BADGE ========== */
+.discount-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: linear-gradient(135deg, #ff4757, #ff3838);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+    z-index: 10;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* ========== CARD BODY ========== */
+.product-card .card-body {
+    padding: 20px;
+    text-align: center;
+}
+
+.product-card .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d3436;
+    margin-bottom: 12px;
+    line-height: 1.4;
+    min-height: 48px;
+    display: -webkit-box;
+
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ========== PRICING ========== */
+.price-container {
+    margin: 15px 0;
+}
+
+.original-price {
+    text-decoration: line-through;
+    color: #999;
+    font-size: 0.9rem;
+    margin-right: 8px;
+}
+
+.final-price {
+    color: #ff4757;
+    font-weight: 700;
+    font-size: 1.3rem;
+}
+
+.no-discount-price {
+    color: #2d3436;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+/* ========== ACTION BUTTON ========== */
+.btn-product {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn-product:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    color: white;
+}
+
+/* ========== SEARCH RESULTS ALERT ========== */
+.alert-info {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+/* ========== EMPTY STATE ========== */
+.text-muted h4 {
+    color: #6c757d;
+    margin-bottom: 15px;
+}
+
+.text-muted p {
+    color: #8e8e8e;
+    margin-bottom: 20px;
+}
+
+/* ========== MOBILE OPTIMIZATIONS ========== */
+@media (max-width: 767px) {
+    .product-card img {
+        height: 200px;
+    }
+
+    .product-card .card-body {
+        padding: 15px;
+    }
+
+    .product-card .card-title {
+        font-size: 1rem;
+        min-height: 40px;
+    }
+
+    .final-price {
+        font-size: 1.1rem;
+    }
+
+    .btn-product {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container.mt-5 {
+        padding: 15px;
+    }
+
+    .product-card img {
+        height: 180px;
+    }
+
+    .discount-badge {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+}

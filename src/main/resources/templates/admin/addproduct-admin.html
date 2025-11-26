@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm sản phẩm mới - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/cssAdmin/layout.css}">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div th:replace="admin/fragments/admin-layout :: sidebar"></div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+
+        <!-- Top Navbar -->
+        <div th:replace="admin/fragments/admin-layout :: topNavbar"></div>
+
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-plus text-success"></i> Thêm sản phẩm mới</h2>
+                <a href="/products/admin" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle"></i> 
+                <span th:text="${success}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle"></i> 
+                <span th:text="${error}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Thông tin sản phẩm
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form action="/products/new" method="post" th:object="${product}">
+                        <!-- Thông tin cơ bản -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="name">
+                                        <i class="fas fa-tag"></i> Tên sản phẩm <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="name" th:field="*{name}" required
+                                           placeholder="Nhập tên sản phẩm">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="price">
+                                        <i class="fas fa-dollar-sign"></i> Giá <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" step="1000" min="0" class="form-control" id="price" 
+                                           th:field="*{price}" required placeholder="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="quantity">
+                                        <i class="fas fa-boxes"></i> Số lượng tồn kho <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" min="0" class="form-control" id="quantity" 
+                                           th:field="*{quantity}" required placeholder="0">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="discount">
+                                        <i class="fas fa-percentage"></i> Giảm giá (%)
+                                    </label>
+                                    <input type="number" min="0" max="100" step="0.1" class="form-control" 
+                                           id="discount" th:field="*{discount}" placeholder="0">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="viewCount">
+                                        <i class="fas fa-eye"></i> Lượt xem
+                                    </label>
+                                    <input type="number" min="0" class="form-control" id="viewCount" 
+                                           th:field="*{viewCount}" placeholder="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">
+                                <i class="fas fa-align-left"></i> Mô tả sản phẩm
+                            </label>
+                            <textarea class="form-control" id="description" rows="5" th:field="*{description}"
+                                      placeholder="Nhập mô tả chi tiết về sản phẩm..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="defaultImage">
+                                        <i class="fas fa-image"></i> URL hình ảnh
+                                    </label>
+                                    <input type="url" class="form-control" id="defaultImage" th:field="*{defaultImage}"
+                                           placeholder="https://example.com/image.jpg">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="slug">
+                                        <i class="fas fa-link"></i> Slug (URL thân thiện)
+                                    </label>
+                                    <input type="text" class="form-control" id="slug" th:field="*{slug}"
+                                           placeholder="san-pham-moi">
+                                    <small class="form-text text-muted">Để trống sẽ tự động tạo từ tên sản phẩm</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEO & Settings -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-search"></i> SEO & Cài đặt</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="seoMetaTitle">
+                                                <i class="fas fa-heading"></i> SEO Title
+                                            </label>
+                                            <input type="text" class="form-control" id="seoMetaTitle" 
+                                                   th:field="*{seoMetaTitle}" placeholder="SEO title cho trang sản phẩm">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="seoMetaDesc">
+                                                <i class="fas fa-file-text"></i> SEO Description
+                                            </label>
+                                            <textarea class="form-control" id="seoMetaDesc" rows="3" 
+                                                      th:field="*{seoMetaDesc}" placeholder="Mô tả SEO cho trang sản phẩm"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" id="featured" 
+                                                       th:field="*{featured}">
+                                                <label class="form-check-label" for="featured">
+                                                    <i class="fas fa-star text-warning"></i> Sản phẩm nổi bật
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" id="status" 
+                                                       th:field="*{status}" checked>
+                                                <label class="form-check-label" for="status">
+                                                    <i class="fas fa-toggle-on text-success"></i> Kích hoạt sản phẩm
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Colors & Sizes Management -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-palette"></i> Màu sắc & Kích thước</h6>
+                            </div>
+                            <div class="card-body">
+                                <!-- Colors Section -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-palette"></i> Màu sắc có sẵn</label>
+                                            <div class="color-selection">
+                                                <div class="form-check-inline" th:each="color : ${allColors}">
+                                                    <input type="checkbox" class="form-check-input color-checkbox" 
+                                                           th:id="'color_' + ${color.idColor}" 
+                                                           th:value="${color.idColor}" 
+                                                           name="selectedColors">
+                                                    <label class="form-check-label" th:for="'color_' + ${color.idColor}">
+                                                        <span class="color-badge" th:style="'background-color: ' + ${color.colorName}"></span>
+                                                        <span th:text="${color.colorName}">Màu</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Add new color -->
+                                            <div class="mt-3">
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="newColorName" 
+                                                           placeholder="Tên màu mới (VD: Đỏ, Xanh, Vàng...)">
+                                                    <div class="input-group-append">
+                                                        <button type="button" class="btn btn-outline-primary" onclick="addNewColor()">
+                                                            <i class="fas fa-plus"></i> Thêm màu
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Sizes Section -->
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-ruler-combined"></i> Kích thước có sẵn</label>
+                                            <div class="size-selection">
+                                                <div class="form-check-inline" th:each="size : ${allSizes}">
+                                                    <input type="checkbox" class="form-check-input size-checkbox" 
+                                                           th:id="'size_' + ${size.idSize}" 
+                                                           th:value="${size.idSize}" 
+                                                           name="selectedSizes">
+                                                    <label class="form-check-label size-badge" th:for="'size_' + ${size.idSize}">
+                                                        <span th:text="${size.sizeName}">Size</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Add new size -->
+                                            <div class="mt-3">
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="newSizeName" 
+                                                           placeholder="Size mới (VD: S, M, L, XL, XXL...)">
+                                                    <div class="input-group-append">
+                                                        <button type="button" class="btn btn-outline-primary" onclick="addNewSize()">
+                                                            <i class="fas fa-plus"></i> Thêm size
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Product Details Preview -->
+                                <div class="row mt-4">
+                                    <div class="col-12">
+                                        <label><i class="fas fa-list"></i> Tổ hợp màu sắc & size đã chọn</label>
+                                        <div id="productDetailsPreview" class="border rounded p-3 bg-light">
+                                            <p class="text-muted">Chọn màu sắc và size để xem tổ hợp</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group text-right mt-4">
+                            <button type="button" class="btn btn-secondary mr-2" onclick="window.location.href='/products/admin'">
+                                <i class="fas fa-times"></i> Hủy
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Lưu sản phẩm
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Scripts -->
+    <div th:replace="admin/fragments/admin-layout :: scripts"></div>
+    
+    <!-- Custom CSS for Colors & Sizes -->
+    <style>
+        .color-badge {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 5px;
+            border: 2px solid #ddd;
+            vertical-align: middle;
+        }
+        
+        .size-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            margin: 3px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #f8f9fa;
+        }
+        
+        .size-badge:hover {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        
+        .form-check-input:checked + .size-badge {
+            border-color: #007bff;
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .color-selection, .size-selection {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .product-detail-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 5px;
+            display: inline-block;
+        }
+        
+        .product-detail-item .badge {
+            margin-right: 5px;
+        }
+    </style>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        let selectedColors = [];
+        let selectedSizes = [];
+        
+        // Xử lý khi chọn màu sắc
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('color-checkbox')) {
+                updateSelectedItems();
+                updatePreview();
+            }
+            if (e.target.classList.contains('size-checkbox')) {
+                updateSelectedItems();
+                updatePreview();
+            }
+        });
+        
+        // Cập nhật danh sách đã chọn
+        function updateSelectedItems() {
+            selectedColors = [];
+            selectedSizes = [];
+            
+            // Lấy màu đã chọn
+            document.querySelectorAll('.color-checkbox:checked').forEach(cb => {
+                selectedColors.push({
+                    id: cb.value,
+                    name: cb.parentNode.querySelector('span:last-child').textContent
+                });
+            });
+            
+            // Lấy size đã chọn
+            document.querySelectorAll('.size-checkbox:checked').forEach(cb => {
+                selectedSizes.push({
+                    id: cb.value,
+                    name: cb.parentNode.querySelector('span').textContent
+                });
+            });
+        }
+        
+        // Cập nhật preview tổ hợp
+        function updatePreview() {
+            const previewDiv = document.getElementById('productDetailsPreview');
+            
+            if (selectedColors.length === 0 || selectedSizes.length === 0) {
+                previewDiv.innerHTML = '<p class="text-muted">Chọn ít nhất 1 màu sắc và 1 size để xem tổ hợp</p>';
+                return;
+            }
+            
+            let html = '<div class="row">';
+            
+            selectedColors.forEach(color => {
+                selectedSizes.forEach(size => {
+                    html += `
+                        <div class="col-md-4 mb-2">
+                            <div class="product-detail-item">
+                                <span class="badge badge-primary">${color.name}</span>
+                                <span class="badge badge-secondary">${size.name}</span>
+                                <small class="text-muted d-block">Giá: <input type="number" class="form-control form-control-sm d-inline" style="width: 80px;" placeholder="0" min="0"> ₫</small>
+                                <small class="text-muted d-block">Tồn kho: <input type="number" class="form-control form-control-sm d-inline" style="width: 60px;" placeholder="0" min="0"></small>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+            
+            html += '</div>';
+            previewDiv.innerHTML = html;
+        }
+        
+        // Thêm màu mới
+        function addNewColor() {
+            const colorName = document.getElementById('newColorName').value.trim();
+            if (!colorName) {
+                alert('Vui lòng nhập tên màu');
+                return;
+            }
+            
+            // Tạo checkbox mới
+            const colorSelection = document.querySelector('.color-selection');
+            const newId = 'color_new_' + Date.now();
+            
+            const newColorDiv = document.createElement('div');
+            newColorDiv.className = 'form-check-inline';
+            newColorDiv.innerHTML = `
+                <input type="checkbox" class="form-check-input color-checkbox" id="${newId}" value="new_${colorName}" name="selectedColors" checked>
+                <label class="form-check-label" for="${newId}">
+                    <span class="color-badge" style="background-color: #007bff"></span>
+                    <span>${colorName}</span>
+                </label>
+            `;
+            
+            colorSelection.appendChild(newColorDiv);
+            document.getElementById('newColorName').value = '';
+            
+            updateSelectedItems();
+            updatePreview();
+        }
+        
+        // Thêm size mới
+        function addNewSize() {
+            const sizeName = document.getElementById('newSizeName').value.trim();
+            if (!sizeName) {
+                alert('Vui lòng nhập tên size');
+                return;
+            }
+            
+            // Tạo checkbox mới
+            const sizeSelection = document.querySelector('.size-selection');
+            const newId = 'size_new_' + Date.now();
+            
+            const newSizeDiv = document.createElement('div');
+            newSizeDiv.className = 'form-check-inline';
+            newSizeDiv.innerHTML = `
+                <input type="checkbox" class="form-check-input size-checkbox" id="${newId}" value="new_${sizeName}" name="selectedSizes" checked>
+                <label class="form-check-label size-badge" for="${newId}">
+                    <span>${sizeName}</span>
+                </label>
+            `;
+            
+            sizeSelection.appendChild(newSizeDiv);
+            document.getElementById('newSizeName').value = '';
+            
+            updateSelectedItems();
+            updatePreview();
+        }
+        
+        // Xử lý form submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // Tạo hidden inputs cho colors và sizes đã chọn
+            selectedColors.forEach(color => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'productColors';
+                input.value = color.id;
+                this.appendChild(input);
+            });
+            
+            selectedSizes.forEach(size => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'productSizes';
+                input.value = size.id;
+                this.appendChild(input);
+            });
+        });
+    </script>
+
+</body>
+</html>

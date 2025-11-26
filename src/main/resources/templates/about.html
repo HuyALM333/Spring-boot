@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Về Chúng Tôi - ShopGiay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+    <!-- About Content -->
+    <div class="container my-5">
+        <!-- Hero Section -->
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h1 class="display-4 mb-3">Về Chúng Tôi</h1>
+                <p class="lead text-muted">Khám phá câu chuyện của ShopGiay - Nơi phong cách gặp gỡ chất lượng</p>
+            </div>
+        </div>
+
+        <!-- Story Section -->
+        <div class="row mb-5">
+            <div class="col-lg-6">
+                <h2>Câu Chuyện Của Chúng Tôi</h2>
+                <p>
+                    ShopGiay được thành lập vào năm 2020 với sứ mệnh mang đến những đôi giày chất lượng cao 
+                    với giá cả hợp lý cho mọi người Việt Nam. Chúng tôi tin rằng mỗi bước đi đều quan trọng, 
+                    và đôi giày phù hợp sẽ giúp bạn tự tin hơn trong cuộc sống.
+                </p>
+                <p>
+                    Từ một cửa hàng nhỏ tại Hà Nội, ShopGiay đã phát triển thành chuỗi cửa hàng trên toàn quốc 
+                    và hiện tại là website thương mại điện tử hàng đầu trong lĩnh vực giày dép.
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-image-container">
+                    <!-- Fallback to placeholder if image not found -->
+                    <img th:src="@{/images/About.png}" 
+                         src="https://via.placeholder.com/500x300/007bff/ffffff?text=ShopGiay+Story" 
+                         alt="Câu chuyện ShopGiay" 
+                         class="img-fluid rounded shadow"
+                         onerror="this.src='https://via.placeholder.com/500x300/007bff/ffffff?text=ShopGiay+Story'">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mission Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center mb-4">Sứ Mệnh & Giá Trị</h2>
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <i class="fas fa-star text-warning mb-3" style="font-size: 3rem;"></i>
+                                <h5>Chất Lượng</h5>
+                                <p>Chúng tôi cam kết chỉ bán những sản phẩm chất lượng cao, được kiểm tra kỹ lưỡng.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <i class="fas fa-heart text-danger mb-3" style="font-size: 3rem;"></i>
+                                <h5>Tận Tâm</h5>
+                                <p>Đội ngũ của chúng tôi luôn tận tâm phục vụ và mang đến trải nghiệm mua sắm tốt nhất.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <i class="fas fa-handshake text-success mb-3" style="font-size: 3rem;"></i>
+                                <h5>Uy Tín</h5>
+                                <p>Niềm tin của khách hàng là tài sản quý giá nhất mà chúng tôi luôn trân trọng.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="row mb-5 bg-light p-5 rounded">
+            <div class="col-12">
+                <h2 class="text-center mb-4">ShopGiay Trong Số Liệu</h2>
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <h3 class="text-primary">5+</h3>
+                        <p>Năm kinh nghiệm</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h3 class="text-success">50,000+</h3>
+                        <p>Khách hàng hài lòng</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h3 class="text-warning">1,000+</h3>
+                        <p>Sản phẩm chất lượng</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h3 class="text-info">24/7</h3>
+                        <p>Hỗ trợ khách hàng</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center mb-4">Đội Ngũ Của Chúng Tôi</h2>
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="card border-0">
+                            <div class="card-body">
+                                <img th:src="@{/images/images.jpg}" 
+                                     src="https://via.placeholder.com/100x100/007bff/ffffff?text=CEO" 
+                                     alt="CEO"
+                                     class="rounded-circle mb-3" 
+                                     style="width: 100px; height: 100px; object-fit: cover;"
+                                     onerror="this.src='https://via.placeholder.com/100x100/007bff/ffffff?text=CEO'">
+                                <h5>Nguyễn Văn A</h5>
+                                <p class="text-muted">CEO & Founder</p>
+                                <p class="small">Với hơn 10 năm kinh nghiệm trong ngành thời trang, anh A đã dẫn dắt ShopGiay phát triển mạnh mẽ.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="card border-0">
+                            <div class="card-body">
+                                <img th:src="@{/images/images (1).jpg}" 
+                                     src="https://via.placeholder.com/100x100/28a745/ffffff?text=MKT" 
+                                     alt="Marketing Director"
+                                     class="rounded-circle mb-3" 
+                                     style="width: 100px; height: 100px; object-fit: cover;"
+                                     onerror="this.src='https://via.placeholder.com/100x100/28a745/ffffff?text=MKT'">
+                                <h5>Trần Thị B</h5>
+                                <p class="text-muted">Giám Đốc Marketing</p>
+                                <p class="small">Chuyên gia marketing với tầm nhìn sáng tạo, chị B luôn tìm cách kết nối thương hiệu với khách hàng.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="card border-0">
+                            <div class="card-body">
+                                <img th:src="@{/images/tải xuống.jfif}" 
+                                     src="https://via.placeholder.com/100x100/ffc107/ffffff?text=IT" 
+                                     alt="Technical Director"
+                                     class="rounded-circle mb-3" 
+                                     style="width: 100px; height: 100px; object-fit: cover;"
+                                     onerror="this.src='https://via.placeholder.com/100x100/ffc107/ffffff?text=IT'">
+                                <h5>Lê Hoàng C</h5>
+                                <p class="text-muted">Trưởng Phòng Kỹ Thuật</p>
+                                <p class="small">Kỹ sư IT tài năng, anh C đảm bảo website luôn hoạt động mượt mà và bảo mật tuyệt đối.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact CTA -->
+        <div class="row">
+            <div class="col-12 text-center bg-primary text-white p-5 rounded">
+                <h3>Liên Hệ Với Chúng Tôi</h3>
+                <p>Có câu hỏi hoặc cần tư vấn? Chúng tôi luôn sẵn sàng hỗ trợ bạn!</p>
+                <a href="mailto:contact@shopgiay.com" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-envelope"></i> Email: contact@shopgiay.com
+                </a>
+                <a href="tel:+84123456789" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-phone"></i> Hotline: 0123 456 789
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
