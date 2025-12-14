@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mã giảm giá</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .coupon-card {
+            border: 2px dashed #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .coupon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .coupon-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="%23dee2e6" opacity="0.5"/></svg>');
+            background-size: 20px 20px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .coupon-code {
+            background: #fff;
+            border: 2px dashed #28a745;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #28a745;
+            letter-spacing: 2px;
+            text-align: center;
+            position: relative;
+        }
+        .coupon-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .coupon-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc3545;
+            margin: 15px 0;
+        }
+        .coupon-info {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+        .copy-btn {
+            background: #bde312ff;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .copy-btn:hover {
+            background: #bde312ff;
+            transform: scale(1.05);
+        }
+        .page-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 20px 20px;
+        }
+        .coupon-type-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .type-percent { background: #ffc107; color: #000; }
+        .type-fixed { background: #17a2b8; color: #fff; }
+        .type-shipping { background: #6610f2; color: #fff; }
+    </style>
+</head>
+<body>
+
+<!-- Nhúng Header -->
+<div th:replace="fragments/header :: siteHeader"></div>
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="text-center mb-2">
+            <i class="fas fa-tags"></i> Mã giảm giá đang có
+        </h1>
+        <p class="text-center mb-0">Sao chép mã và áp dụng tại trang thanh toán để nhận ưu đãi!</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Debug info -->
+    <div class="alert alert-secondary mb-3">
+        <strong>Tổng số mã:</strong> <span th:text="${coupons != null ? coupons.size() : 0}">0</span>
+    </div>
+    
+    <!-- Empty state -->
+    <div th:if="${coupons == null || coupons.isEmpty()}" class="row">
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> Hiện tại không có mã giảm giá nào khả dụng.
+            </div>
+        </div>
+    </div>
+
+    <!-- Coupons list -->
+    <div th:if="${coupons != null && !coupons.isEmpty()}" class="row">
+        <div class="col-md-6 col-lg-4" th:each="coupon : ${coupons}">
+            <div class="coupon-card">
+                <span class="coupon-badge">HOT</span>
+                
+                <!-- Loại coupon -->
+                <div class="mb-3">
+                    <span th:if="${coupon.type.name() == 'PERCENT'}" 
+                          class="coupon-type-badge type-percent">
+                        <i class="fas fa-percent"></i> Giảm theo %
+                    </span>
+                    <span th:if="${coupon.type.name() == 'FIXED'}" 
+                          class="coupon-type-badge type-fixed">
+                        <i class="fas fa-dollar-sign"></i> Giảm cố định
+                    </span>
+                    <span th:if="${coupon.type.name() == 'FREE_SHIPPING'}" 
+                          class="coupon-type-badge type-shipping">
+                        <i class="fas fa-shipping-fast"></i> Miễn phí ship
+                    </span>
+                </div>
+
+                <!-- Giá trị giảm -->
+                <div class="coupon-value text-center">
+                    <span th:if="${coupon.type.name() == 'PERCENT'}">
+                        GIẢM <span th:text="${coupon.value}">10</span>%
+                    </span>
+                    <span th:if="${coupon.type.name() == 'FIXED'}">
+                        GIẢM <span th:text="${#numbers.formatInteger(coupon.value, 0, 'POINT')}">50000</span>₫
+                    </span>
+                    <span th:if="${coupon.type.name() == 'FREE_SHIPPING'}">
+                        MIỄN PHÍ VẬN CHUYỂN
+                    </span>
+                </div>
+
+                <!-- Mã code -->
+                <div class="coupon-code mb-3" th:id="'code-' + ${coupon.id}">
+                    <span th:text="${coupon.code}">SUMMER2024</span>
+                </div>
+
+                <!-- Nút copy -->
+                <div class="text-center mb-3">
+                    <button class="copy-btn" 
+                            th:data-code="${coupon.code}"
+                            th:data-id="${coupon.id}"
+                            onclick="copyCodeFromData(this)">
+                        <i class="fas fa-copy"></i> Sao chép mã
+                    </button>
+                </div>
+
+                <!-- Mô tả -->
+                <div th:if="${coupon.description}" class="alert alert-light mb-3">
+                    <small th:text="${coupon.description}">Mô tả mã giảm giá</small>
+                </div>
+
+                <!-- Thông tin chi tiết -->
+                <div class="coupon-info">
+                    <div th:if="${coupon.minOrderAmount != null}">
+                        <i class="fas fa-shopping-cart"></i> 
+                        Đơn tối thiểu: <strong th:text="${#numbers.formatInteger(coupon.minOrderAmount, 0, 'POINT')}">0</strong>₫
+                    </div>
+                    <div th:if="${coupon.usageLimit != null}">
+                        <i class="fas fa-users"></i> 
+                        Đã dùng: <span th:text="${coupon.usedCount}">0</span>/<span th:text="${coupon.usageLimit}">100</span>
+                    </div>
+                    <div>
+                        <i class="fas fa-clock"></i> 
+                        Hết hạn: <span th:text="${#temporals.format(coupon.endsAt, 'dd/MM/yyyy HH:mm')}">31/12/2024</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to action -->
+<div class="container text-center mt-4 mb-5">
+    <a th:href="@{/}" class="btn btn-success btn-lg">
+        <i class="fas fa-shopping-bag"></i> Mua sắm ngay
+    </a>
+</div>
+
+<!-- Nhúng Footer -->
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function copyCodeFromData(btn) {
+    const code = btn.getAttribute('data-code');
+    const id = btn.getAttribute('data-id');
+    
+    // Copy to clipboard
+    navigator.clipboard.writeText(code).then(function() {
+        // Hiệu ứng thành công
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Đã sao chép!';
+        btn.style.background = '#ef0a30ff';
+        
+        // Reset sau 2 giây
+        setTimeout(function() {
+            btn.innerHTML = originalHTML;
+            btn.style.background = '#bde312ff';
+        }, 2000);
+    }).catch(function(err) {
+        alert('Không thể sao chép mã: ' + err);
+    });
+}
+</script>
+
+</body>
+</html>

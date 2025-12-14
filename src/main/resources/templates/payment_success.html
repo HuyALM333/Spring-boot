@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán thành công</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .success-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 40px 0;
+        }
+        .success-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .success-header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: scaleIn 0.5s ease-out;
+        }
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .success-icon i {
+            font-size: 40px;
+            color: #38ef7d;
+        }
+        .success-body {
+            padding: 30px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            text-align: right;
+        }
+        .total-amount {
+            color: #38ef7d;
+            font-size: 1.5rem;
+        }
+        .btn-custom {
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+        }
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-outline-custom {
+            border: 2px solid #667eea;
+            color: #667eea;
+            background: transparent;
+        }
+        .btn-outline-custom:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
+    
+    <div class="success-wrapper">
+        <div class="container">
+            <div class="success-card">
+                <div class="success-header">
+                    <div class="success-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h1 class="mb-2">Thanh toán thành công!</h1>
+                    <p class="mb-0">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được xác nhận.</p>
+                </div>
+                
+                <div class="success-body">
+                    <h5 class="mb-4 text-center">Chi tiết đơn hàng</h5>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Mã đơn hàng:</span>
+                        <span class="info-value" th:text="${order.id}">9</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Tổng tiền:</span>
+                        <span class="info-value total-amount" th:text="${#numbers.formatInteger(order.totalAmount, 0, 'POINT')} + ' VNĐ'">117.120 VNĐ</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Phương thức thanh toán:</span>
+                        <span class="info-value" th:text="${payment.provider}">BANKING</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">Mã giao dịch:</span>
+                        <span class="info-value" th:text="${payment.providerTxnId}">MOCK_SUCCESS_1765476803024</span>
+                    </div>
+                    
+                    <div class="text-center mt-4 mb-3">
+                        <div class="d-grid gap-3">
+                            <a th:href="@{/orders}" class="btn btn-primary-custom btn-custom">
+                                <i class="fas fa-list me-2"></i>Xem đơn hàng
+                            </a>
+                            <a th:href="@{/}" class="btn btn-outline-custom btn-custom">
+                                <i class="fas fa-home me-2"></i>Tiếp tục mua hàng
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Chúng tôi sẽ gửi email xác nhận và thông tin giao hàng trong vòng 24h tới.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: siteFooter}"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -68,11 +68,13 @@ function addToCart(event) {
         return false;
     }
 
-    // Cập nhật hidden inputs
+    // Cập nhật hidden inputs với thông tin variant
     const quantity = document.getElementById('quantity').value;
     document.getElementById('quantityInput').value = quantity;
-    document.getElementById('selectedColorInput').value = selectedColor.id;
-    document.getElementById('selectedSizeInput').value = selectedSize.name;
+    document.getElementById('variantColorInput').value = selectedColor.id;
+    document.getElementById('variantSizeInput').value = selectedSize.name;
+    document.getElementById('colorNameInput').value = selectedColor.name;
+    document.getElementById('sizeNameInput').value = selectedSize.value;
 
     // Cho phép form submit
     return true;

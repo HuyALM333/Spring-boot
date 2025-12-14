@@ -8,11 +8,11 @@
     <link rel="stylesheet" th:href="@{/css/cssUser/Home.css}">
 </head>
 <!-- Header -->
-    <div th:replace="fragments/header :: siteHeader"></div>
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
 
 <body>
     <!-- Banner -->
-    <div th:replace="fragments/banner :: banners"></div>
+    <div th:replace="~{fragments/banner :: banners}"></div>
     
 
 <div class="container mt-5">
@@ -88,7 +88,7 @@
         </div>
     </div>
 </div>
-<div th:replace="fragments/footer :: footer"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 <!-- jQuery and Bootstrap JS -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

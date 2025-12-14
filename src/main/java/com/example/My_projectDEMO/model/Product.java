@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -65,6 +66,10 @@ public class Product {
     @JsonManagedReference
     @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private List<ProductDetail> productDetails;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Variant> variants = new ArrayList<>();
+
 
     // Constructors
     public Product() {
@@ -220,6 +225,9 @@ public class Product {
     public void setSeoMetaDesc(String seoMetaDesc) {
         this.seoMetaDesc = seoMetaDesc;
     }
+    public List<Variant> getVariants() { return variants; }
+    public void setVariants(List<Variant> variants) { this.variants = variants; }
+
 
     public LocalDateTime getCreatedAt() {
         return createdAt;

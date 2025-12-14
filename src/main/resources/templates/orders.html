@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đơn hàng của bạn</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    
+    <style>
+        .orders-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .orders-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .orders-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .order-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-id {
+            font-weight: bold;
+            color: #2c5282;
+            font-size: 18px;
+        }
+        
+        .order-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-confirmed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-processing {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-shipping {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-delivered {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-refunded {
+            background: #e7d6ff;
+            color: #6f42c1;
+        }
+        
+        .order-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .order-items {
+            margin-top: 15px;
+        }
+        
+        .order-items-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .item-details {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .item-price {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .order-actions {
+            text-align: right;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .empty-orders {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-orders h3 {
+            margin-bottom: 15px;
+        }
+        
+        .empty-orders a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .total-amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        @media (max-width: 768px) {
+            .orders-container {
+                padding: 10px;
+            }
+            
+            .order-info {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .item {
+                flex-direction: column;
+                align-items: flex-start;
+                text-align: left;
+            }
+            
+            .item-image {
+                margin: 0 0 10px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+    <div class="orders-container">
+        <div class="orders-header">
+            <h2>Đơn hàng của bạn</h2>
+            <p th:if="${#lists.isEmpty(orders)}">Bạn chưa có đơn hàng nào</p>
+            <p th:unless="${#lists.isEmpty(orders)}">Tổng cộng <span th:text="${#lists.size(orders)}"></span> đơn hàng</p>
+        </div>
+
+        <!-- Hiển thị thông báo lỗi nếu có -->
+        <div th:if="${param.error}" class="alert alert-danger">
+            <span th:text="${param.error}"></span>
+        </div>
+
+        <!-- Danh sách đơn hàng -->
+        <div th:if="${!#lists.isEmpty(orders)}">
+            <div th:each="order : ${orders}" class="order-card">
+                <!-- Order Header -->
+                <div class="order-header">
+                    <div>
+                        <div class="order-id">
+                            Đơn hàng #<span th:text="${order.orderNumber != null ? order.orderNumber : order.id}"></span>
+                        </div>
+                        <small class="text-muted" th:if="${order.orderNumber}">
+                            ID: <span th:text="${order.id}"></span>
+                        </small>
+                    </div>
+                    <div class="order-status" 
+                         th:classappend="${'status-' + #strings.toLowerCase(order.orderStatus)}">
+                        <span th:text="${order.orderStatus.description}"></span>
+                    </div>
+                </div>
+
+                <!-- Order Info -->
+                <div class="order-info">
+                    <div class="info-item">
+                        <div class="info-label">Ngày đặt hàng</div>
+                        <div class="info-value" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Phương thức thanh toán</div>
+                        <div class="info-value">
+                            <span th:text="${order.paymentMethod.description}"></span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Tổng tiền</div>
+                        <div class="info-value total-amount">
+                            <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'NONE')}"></span>đ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="order-items" th:if="${!#lists.isEmpty(order.items)}">
+                    <div class="order-items-header">Sản phẩm đã đặt:</div>
+                    <div th:each="item : ${order.items}" class="item">
+                        <img th:src="${item.product.defaultImage}" 
+                             th:alt="${item.product.name}" 
+                             class="item-image"
+                             onerror="this.src='/images/placeholder.jpg'">
+                        <div class="item-info">
+                            <div class="item-name" th:text="${item.product.name}"></div>
+                            <div class="item-details">
+                                Số lượng: <span th:text="${item.quantity}"></span> | 
+                                Đơn giá: <span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'POINT', 0, 'NONE')}"></span>đ
+                            </div>
+                            <!-- Nút đánh giá - chỉ hiện khi đơn đã giao -->
+                            <div th:if="${order.orderStatus.name() == 'DELIVERED'}" style="margin-top: 8px;">
+                                <a th:href="@{'/product/' + ${item.product.id}}" 
+                                   class="btn btn-sm btn-outline-warning"
+                                   style="font-size: 12px; padding: 4px 12px;">
+                                    <i class="fas fa-star"></i> Đánh giá sản phẩm
+                                </a>
+                            </div>
+                        </div>
+                        <div class="item-price">
+                            <span th:text="${#numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'NONE')}"></span>đ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Actions -->
+                <div class="order-actions">
+                    <a th:href="@{'/orders/' + ${order.id}}" class="btn btn-primary">Xem chi tiết</a>
+                    <a th:href="@{'/orders/' + ${order.id} + '/invoice'}" class="btn btn-success ms-2">
+                        <i class="fas fa-file-pdf"></i> Tải hóa đơn
+                    </a>
+                    <!-- Nút hủy đơn: chỉ hiện khi đơn có thể hủy -->
+                    <button th:if="${order.orderStatus.canBeCancelled()}" 
+                            type="button"
+                            class="btn btn-danger ms-2"
+                            onclick="showCancelModal(this)"
+                            th:attr="data-order-id=${order.id}, data-order-number=${order.orderNumber != null ? order.orderNumber : order.id}">
+                        <i class="fas fa-times"></i> Hủy đơn
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${#lists.isEmpty(orders)}" class="empty-orders">
+            <h3>Bạn chưa có đơn hàng nào</h3>
+            <p>Hãy khám phá và mua sắm các sản phẩm tuyệt vời của chúng tôi!</p>
+            <a href="/">Tiếp tục mua sắm</a>
+        </div>
+
+        <!-- Hiển thị thông báo thành công -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${success}"></span>
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    </div>
+
+    <!-- Modal Hủy Đơn -->
+    <div class="modal fade" id="cancelOrderModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác nhận hủy đơn hàng</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <form id="cancelOrderForm" method="post">
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn hủy đơn hàng <strong id="orderNumberDisplay"></strong>?</p>
+                        <div class="form-group">
+                            <label for="cancelReason">Lý do hủy (tùy chọn):</label>
+                            <textarea class="form-control" id="cancelReason" name="cancelReason" 
+                                      rows="3" placeholder="Nhập lý do hủy đơn..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+<!-- Bootstrap and jQuery Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- FontAwesome -->
+<script src="https://kit.fontawesome.com/a076d05399.js"></script>
+
+<script>
+function showCancelModal(button) {
+    const orderId = button.getAttribute('data-order-id');
+    const orderNumber = button.getAttribute('data-order-number');
+    
+    // Set action URL for form
+    document.getElementById('cancelOrderForm').action = '/orders/' + orderId + '/cancel';
+    
+    // Set order number in modal
+    document.getElementById('orderNumberDisplay').textContent = '#' + orderNumber;
+    
+    // Show modal
+    $('#cancelOrderModal').modal('show');
+}
+</script>
+
+</body>
+</html>

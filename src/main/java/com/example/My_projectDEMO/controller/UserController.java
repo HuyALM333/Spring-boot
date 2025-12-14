@@ -4,6 +4,7 @@ import com.example.My_projectDEMO.model.Role;
 import com.example.My_projectDEMO.model.User;
 import com.example.My_projectDEMO.model.UserStatus;
 import com.example.My_projectDEMO.service.UserService;
+import com.example.My_projectDEMO.service.AdminActivityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -25,6 +26,8 @@ public class UserController {
     private UserService userService; // ✅ Sửa từ UserRepository thành UserService
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private AdminActivityService activityService;
 
     // Danh sách users
     @GetMapping("/users")
@@ -88,7 +91,11 @@ public class UserController {
         String encodedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(encodedPassword);
         user.setPasswordHash(encodedPassword);
-        userService.save(user); // ✅ Sửa
+        User savedUser = userService.save(user); // ✅ Sửa
+
+        // Log activity
+        activityService.logActivity("ADD", "USER", savedUser.getId(),
+                "Tạo người dùng mới: " + savedUser.getEmail() + " (" + savedUser.getRole() + ")");
 
         redirectAttributes.addFlashAttribute("success", "Tạo người dùng thành công!");
         return "redirect:/admin/users";
@@ -186,8 +193,13 @@ public class UserController {
             existing.get().setPasswordHash(encoded);
         }
 
-        userService.save(existing.get()); // ✅ Sửa
+        User updated = userService.save(existing.get()); // ✅ Sửa
         System.out.println("✅ DEBUG: User saved successfully");
+
+        // Log activity
+        activityService.logActivity("EDIT", "USER", id,
+                "Cập nhật người dùng: " + updated.getEmail() + " (" + updated.getRole() + ")");
+
         redirectAttributes.addFlashAttribute("success", "Cập nhật người dùng thành công!");
         return "redirect:/admin/users";
     }
@@ -221,8 +233,14 @@ public class UserController {
         var user = userService.findById(id); // ✅ Sửa
         if (user.isPresent()) {
             var u = user.get();
+            UserStatus oldStatus = u.getStatus();
             u.setStatus(u.getStatus() == UserStatus.ACTIVE ? UserStatus.LOCKED : UserStatus.ACTIVE);
             userService.save(u); // ✅ Sửa
+
+            // Log activity
+            activityService.logActivity("EDIT", "USER", id,
+                    "Thay đổi trạng thái người dùng " + u.getEmail() + ": " + oldStatus + " → " + u.getStatus());
+
             redirectAttributes.addFlashAttribute("success", "Thay đổi trạng thái thành công!");
         }
         return "redirect:/admin/users";

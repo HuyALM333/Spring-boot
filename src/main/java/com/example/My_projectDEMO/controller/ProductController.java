@@ -1,21 +1,25 @@
 package com.example.My_projectDEMO.controller;
 
-import com.example.My_projectDEMO.model.Product;
-import com.example.My_projectDEMO.model.Color;
-import com.example.My_projectDEMO.model.Size;
-import com.example.My_projectDEMO.model.ProductDetail;
+import com.example.My_projectDEMO.model.*;
 import com.example.My_projectDEMO.service.ProductService;
-import com.example.My_projectDEMO.repository.ColorRepository;
-import com.example.My_projectDEMO.repository.SizeRepository;
-import com.example.My_projectDEMO.repository.ProductDetailRepository;
+import com.example.My_projectDEMO.service.ProductExcelService;
+import com.example.My_projectDEMO.service.AdminActivityService;
+import com.example.My_projectDEMO.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -26,6 +30,12 @@ public class ProductController {
     private ProductService productService;
 
     @Autowired
+    private ProductExcelService productExcelService;
+
+    @Autowired
+    private AdminActivityService activityService;
+
+    @Autowired
     private ColorRepository colorRepository;
 
     @Autowired
@@ -33,6 +43,12 @@ public class ProductController {
 
     @Autowired
     private ProductDetailRepository productDetailRepository;
+
+    @Autowired
+    private ReviewRepository reviewRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     /**
      * Trang danh sách sản phẩm
@@ -88,10 +104,51 @@ public class ProductController {
 
         Product product = productOpt.get();
         model.addAttribute("product", product);
+        // Truyền danh sách productDetails để Thymeleaf hiển thị màu sắc và size
+        model.addAttribute("productDetails", product.getProductDetails());
+        // Lấy thông tin review
+        try {
+            Long productIdLong = Long.valueOf(id);
 
-        // Thêm productDetails vào model nếu có
-        if (product.getProductDetails() != null) {
-            model.addAttribute("productDetails", product.getProductDetails());
+            // Lấy danh sách review đã được duyệt
+            List<Review> reviews = reviewRepository.findByProductIdAndStatusOrderByCreatedAtDesc(
+                    productIdLong, Review.ReviewStatus.APPROVED);
+            model.addAttribute("reviews", reviews);
+
+            // Tính rating trung bình
+            Double avgRating = reviewRepository.getAverageRatingByProductId(productIdLong);
+            model.addAttribute("averageRating", avgRating != null ? avgRating : 0.0);
+
+            // Đếm số review
+            long reviewCount = reviewRepository.countByProductIdAndStatus(productIdLong, Review.ReviewStatus.APPROVED);
+            model.addAttribute("reviewCount", reviewCount);
+
+            // Kiểm tra user đã login chưa
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            boolean canReview = false;
+            boolean hasReviewed = false;
+
+            if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
+                String email = auth.getName();
+                Optional<User> userOpt = userRepository.findByEmail(email);
+
+                if (userOpt.isPresent()) {
+                    User user = userOpt.get();
+                    // Kiểm tra đã review chưa
+                    hasReviewed = reviewRepository.existsByUserIdAndProductId(user.getId(), productIdLong);
+                    // Chỉ cho phép review nếu chưa review
+                    canReview = !hasReviewed;
+                }
+            }
+
+            model.addAttribute("canReview", canReview);
+            model.addAttribute("hasReviewed", hasReviewed);
+
+        } catch (Exception e) {
+            System.err.println("Error loading reviews: " + e.getMessage());
+            model.addAttribute("reviews", new ArrayList<>());
+            model.addAttribute("averageRating", 0.0);
+            model.addAttribute("reviewCount", 0L);
         }
 
         // Lấy sản phẩm gợi ý an toàn
@@ -179,6 +236,10 @@ public class ProductController {
                         + selectedSizes.length + " sizes");
             }
 
+            // Log activity
+            activityService.logActivity("ADD", "PRODUCT", (long) savedProduct.getId(),
+                    "Thêm sản phẩm mới: " + savedProduct.getName());
+
             redirectAttributes.addFlashAttribute("success", "Thêm sản phẩm thành công!");
             return "redirect:/products/admin"; // redirect về trang admin
         } catch (Exception e) {
@@ -216,7 +277,12 @@ public class ProductController {
             RedirectAttributes redirectAttributes) {
         try {
             product.setId(id);
-            productService.saveProduct(product);
+            Product updated = productService.saveProduct(product);
+
+            // Log activity
+            activityService.logActivity("EDIT", "PRODUCT", (long) id,
+                    "Cập nhật sản phẩm: " + updated.getName());
+
             redirectAttributes.addFlashAttribute("success", "Cập nhật sản phẩm thành công!");
             return "redirect:/products/admin"; // redirect về trang admin
         } catch (Exception e) {
@@ -232,8 +298,15 @@ public class ProductController {
     @PostMapping("/{id}/delete")
     public String deleteProduct(@PathVariable("id") int id, RedirectAttributes redirectAttributes) {
         try {
-            if (productService.getProductById(id).isPresent()) {
+            Optional<Product> productOpt = productService.getProductById(id);
+            if (productOpt.isPresent()) {
+                Product product = productOpt.get();
                 productService.deleteProduct(id);
+
+                // Log activity
+                activityService.logActivity("DELETE", "PRODUCT", (long) id,
+                        "Xóa sản phẩm: " + product.getName());
+
                 redirectAttributes.addFlashAttribute("success", "Xóa sản phẩm thành công!");
             } else {
                 redirectAttributes.addFlashAttribute("error", "Không tìm thấy sản phẩm với ID: " + id);
@@ -241,6 +314,96 @@ public class ProductController {
             return "redirect:/products/admin";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi khi xóa sản phẩm: " + e.getMessage());
+            return "redirect:/products/admin";
+        }
+    }
+
+    /**
+     * Tải file Excel mẫu
+     * URL: /products/template
+     */
+    @GetMapping("/template")
+    public ResponseEntity<byte[]> downloadTemplate() {
+        try {
+            byte[] excelData = productExcelService.generateTemplateExcel();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDispositionFormData("attachment", "product_template.xlsx");
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(excelData);
+        } catch (Exception e) {
+            System.err.println("Error generating template: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * Export danh sách sản phẩm ra Excel
+     * URL: /products/export
+     */
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportProducts() {
+        try {
+            byte[] excelData = productExcelService.exportProductsToExcel();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDispositionFormData("attachment", "products_export.xlsx");
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(excelData);
+        } catch (Exception e) {
+            System.err.println("Error exporting products: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * Import sản phẩm từ file Excel
+     * URL: /products/import
+     */
+    @PostMapping("/import")
+    public String importProducts(@RequestParam("file") MultipartFile file,
+            RedirectAttributes redirectAttributes) {
+        try {
+            if (file.isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "Vui lòng chọn file Excel");
+                return "redirect:/products/admin";
+            }
+
+            String filename = file.getOriginalFilename();
+            if (filename == null || (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))) {
+                redirectAttributes.addFlashAttribute("error",
+                        "File không đúng định dạng. Vui lòng chọn file Excel (.xlsx hoặc .xls)");
+                return "redirect:/products/admin";
+            }
+
+            Map<String, Object> result = productExcelService.importProductsFromExcel(file);
+
+            int successCount = (int) result.get("success");
+            int errorCount = (int) result.get("error");
+            @SuppressWarnings("unchecked")
+            List<String> errors = (List<String>) result.get("errors");
+
+            if (successCount > 0) {
+                redirectAttributes.addFlashAttribute("success",
+                        "Import thành công " + successCount + " sản phẩm!" +
+                                (errorCount > 0 ? " (" + errorCount + " lỗi)" : ""));
+            }
+
+            if (errorCount > 0 && !errors.isEmpty()) {
+                redirectAttributes.addFlashAttribute("errors", errors);
+            }
+
+            return "redirect:/products/admin";
+        } catch (Exception e) {
+            System.err.println("Error importing products: " + e.getMessage());
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("error", "Lỗi khi import: " + e.getMessage());
             return "redirect:/products/admin";
         }
     }

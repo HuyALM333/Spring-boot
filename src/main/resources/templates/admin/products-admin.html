@@ -21,9 +21,20 @@
         <div class="container-fluid">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2><i class="fas fa-box text-primary"></i> Quản lý sản phẩm</h2>
-                <a href="/products/new" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Thêm sản phẩm mới
-                </a>
+                <div>
+                    <a href="/products/new" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Thêm sản phẩm
+                    </a>
+                    <a th:href="@{/products/template}" class="btn btn-info">
+                        <i class="fas fa-download"></i> Tải file mẫu
+                    </a>
+                    <a th:href="@{/products/export}" class="btn btn-success">
+                        <i class="fas fa-file-export"></i> Xuất Excel
+                    </a>
+                    <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#importModal">
+                        <i class="fas fa-file-import"></i> Nhập Excel
+                    </button>
+                </div>
             </div>
 
             <!-- Flash messages -->
@@ -36,6 +47,16 @@
             <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
                 <i class="fas fa-exclamation-circle"></i> 
                 <span th:text="${error}"></span>
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+
+            <!-- Import Errors -->
+            <div th:if="${errors != null and !errors.isEmpty()}" class="alert alert-warning alert-dismissible fade show">
+                <i class="fas fa-exclamation-triangle"></i> 
+                <strong>Chi tiết lỗi khi import:</strong>
+                <ul class="mb-0 mt-2">
+                    <li th:each="err : ${errors}" th:text="${err}"></li>
+                </ul>
                 <button type="button" class="close" data-dismiss="alert">&times;</button>
             </div>
 
@@ -217,9 +238,69 @@
         </div>
 
     </div>
+
+    <!-- Import Modal -->
+    <div class="modal fade" id="importModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-file-import"></i> Import sản phẩm từ Excel
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <form action="/products/import" method="post" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Hướng dẫn:</strong>
+                            <ol class="mb-0 mt-2">
+                                <li>Tải file mẫu về từ menu Excel</li>
+                                <li>Điền thông tin sản phẩm theo cấu trúc</li>
+                                <li>Các trường có dấu (*) là bắt buộc</li>
+                                <li>Màu sắc và kích cỡ phân cách bằng dấu phẩy</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="excelFile">
+                                <i class="fas fa-file-excel text-success"></i> Chọn file Excel
+                            </label>
+                            <div class="custom-file">
+                                <input type="file" class="custom-file-input" id="excelFile" name="file" 
+                                       accept=".xlsx,.xls" required>
+                                <label class="custom-file-label" for="excelFile">Chọn file...</label>
+                            </div>
+                            <small class="form-text text-muted">
+                                Chỉ chấp nhận file .xlsx hoặc .xls
+                            </small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-upload"></i> Import
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
     
     <!-- Scripts -->
     <div th:replace="admin/fragments/admin-layout :: scripts"></div>
+
+    <script>
+        // Hiển thị tên file được chọn
+        $('.custom-file-input').on('change', function() {
+            var fileName = $(this).val().split('\\').pop();
+            $(this).next('.custom-file-label').html(fileName);
+        });
+    </script>
 
 </body>
 </html>

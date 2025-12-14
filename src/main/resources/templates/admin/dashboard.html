@@ -107,39 +107,184 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Recent Activities -->
-            <div class="row">
-                <div class="col-md-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5><i class="fas fa-chart-area"></i> Hoạt động gần đây</h5>
-                        </div>
+                
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
                         <div class="card-body">
-                            <p class="text-muted">Chưa có hoạt động nào được ghi nhận.</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Đơn hàng</h6>
+                                    <h2 class="mb-0" th:text="${totalOrders} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-danger text-white rounded-circle p-3">
+                                    <i class="fas fa-shopping-cart fa-2x"></i>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5><i class="fas fa-tasks"></i> Nhiệm vụ</h5>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Đánh giá</h6>
+                                    <h2 class="mb-0" th:text="${totalReviews} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-warning text-white rounded-circle p-3">
+                                    <i class="fas fa-star fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Mã giảm giá</h6>
+                                    <h2 class="mb-0" th:text="${totalCoupons} ?: 0">0</h2>
+                                </div>
+                                <div class="bg-info text-white rounded-circle p-3">
+                                    <i class="fas fa-ticket-alt fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Status Statistics -->
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-bar text-primary"></i> Thống kê đơn hàng</h5>
                         </div>
                         <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col">
+                                    <div class="p-3 border-right">
+                                        <h4 class="text-warning mb-2" th:text="${pendingOrders} ?: 0">0</h4>
+                                        <small class="text-muted">Chờ xác nhận</small>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="p-3 border-right">
+                                        <h4 class="text-info mb-2" th:text="${confirmedOrders} ?: 0">0</h4>
+                                        <small class="text-muted">Đã xác nhận</small>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="p-3 border-right">
+                                        <h4 class="text-primary mb-2" th:text="${shippingOrders} ?: 0">0</h4>
+                                        <small class="text-muted">Đang giao</small>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="p-3 border-right">
+                                        <h4 class="text-success mb-2" th:text="${deliveredOrders} ?: 0">0</h4>
+                                        <small class="text-muted">Đã giao</small>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="p-3">
+                                        <h4 class="text-danger mb-2" th:text="${cancelledOrders} ?: 0">0</h4>
+                                        <small class="text-muted">Đã hủy</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Activity Log & Quick Tasks -->
+            <div class="row">
+                <!-- Activity Log -->
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-history text-primary"></i> Hoạt động gần đây</h5>
+                            <span class="badge badge-primary" th:text="${todayActivities} + ' hôm nay'">0 hôm nay</span>
+                        </div>
+                        <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                            <div th:if="${#lists.isEmpty(recentActivities)}" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Chưa có hoạt động nào được ghi nhận.</p>
+                            </div>
+                            
+                            <div th:unless="${#lists.isEmpty(recentActivities)}" class="timeline">
+                                <div th:each="activity : ${recentActivities}" class="timeline-item mb-3 pb-3 border-bottom">
+                                    <div class="d-flex">
+                                        <div class="mr-3">
+                                            <i th:class="'fas ' + ${activity.actionIcon} + ' fa-lg'"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between">
+                                                <strong th:text="${activity.admin.fullName}">Admin Name</strong>
+                                                <small class="text-muted" th:text="${#temporals.format(activity.createdAt, 'dd/MM/yyyy HH:mm')}">
+                                                    12/12/2024 10:30
+                                                </small>
+                                            </div>
+                                            <p class="mb-1" th:text="${activity.description}">Description</p>
+                                            <small class="text-muted">
+                                                <span th:text="${activity.actionLabel}">Action</span> • 
+                                                <span th:text="${activity.entityType}">Entity</span>
+                                                <span th:if="${activity.entityId}" th:text="'#' + ${activity.entityId}"></span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Tasks & Alerts -->
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-exclamation-circle text-danger"></i> Cần xử lý</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <a href="/admin/orders" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-clock text-warning"></i> Đơn chờ xác nhận</span>
+                                    <span class="badge badge-warning badge-pill" th:text="${pendingOrders}">0</span>
+                                </a>
+                                <a href="/admin/reviews" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-star text-info"></i> Đánh giá chờ duyệt</span>
+                                    <span class="badge badge-info badge-pill" th:text="${pendingReviews}">0</span>
+                                </a>
+                                <a href="/admin/contacts" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-envelope text-primary"></i> Liên hệ mới</span>
+                                    <span class="badge badge-primary badge-pill" th:text="${totalContacts}">0</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-check-circle text-success"></i> Thông tin khác</h5>
+                        </div>
+                        <div class="card-body p-0">
                             <div class="list-group list-group-flush">
                                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                                    Kiểm tra banner mới
-                                    <span class="badge badge-primary" th:text="${totalBanners}">0</span>
+                                    <span><i class="fas fa-check text-success"></i> Đánh giá đã duyệt</span>
+                                    <span class="badge badge-success badge-pill" th:text="${approvedReviews}">0</span>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                                    Trả lời liên hệ
-                                    <span class="badge badge-warning" th:text="${totalContacts}">0</span>
+                                    <span><i class="fas fa-times text-danger"></i> Đánh giá từ chối</span>
+                                    <span class="badge badge-danger badge-pill" th:text="${rejectedReviews}">0</span>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                                    Cập nhật sản phẩm
-                                    <span class="badge badge-success" th:text="${totalProducts}">0</span>
+                                    <span><i class="fas fa-shipping-fast text-primary"></i> Đơn đang giao</span>
+                                    <span class="badge badge-primary badge-pill" th:text="${shippingOrders}">0</span>
                                 </div>
                             </div>
                         </div>

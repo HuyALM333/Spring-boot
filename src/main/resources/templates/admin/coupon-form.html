@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${coupon.id != null ? 'Chỉnh sửa Mã' : 'Tạo Mã Mới'}">Tạo Mã Mới</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/cssAdmin/layout.css}">
+    <style>
+        .rule-input { display: none; }
+        .rule-input.active { display: block; }
+    </style>
+</head>
+<body>
+    <div th:replace="admin/fragments/admin-layout :: sidebar"></div>
+
+    <div class="main-content" id="mainContent">
+        <div th:replace="admin/fragments/admin-layout :: topNavbar"></div>
+
+        <div class="container-fluid">
+            <div class="mb-4">
+                <h2>
+                    <i class="fas fa-ticket-alt text-success"></i> 
+                    <span th:text="${coupon.id != null ? 'Chỉnh sửa Mã Giảm Giá' : 'Tạo Mã Giảm Giá Mới'}"></span>
+                </h2>
+            </div>
+
+            <form th:action="@{/admin/coupons/save}" method="post" th:object="${coupon}">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Thông tin cơ bản</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Mã Code <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{code}" class="form-control" 
+                                           placeholder="VD: SUMMER2025" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Loại giảm giá <span class="text-danger">*</span></label>
+                                    <select th:field="*{type}" class="form-control" required>
+                                        <option value="">-- Chọn loại --</option>
+                                        <option value="PERCENT">Giảm theo % (PERCENT)</option>
+                                        <option value="FIXED">Giảm cố định (FIXED)</option>
+                                        <option value="FREE_SHIPPING">Miễn phí ship (FREE_SHIPPING)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Giá trị <span class="text-danger">*</span></label>
+                                    <input type="number" step="0.01" th:field="*{value}" 
+                                           class="form-control" placeholder="VD: 50000" required>
+                                    <small class="form-text text-muted">Số tiền hoặc %</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Đơn hàng tối thiểu</label>
+                                    <input type="number" step="0.01" th:field="*{minOrderAmount}" 
+                                           class="form-control" placeholder="VD: 100000">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Giới hạn lượt dùng</label>
+                                    <input type="number" th:field="*{usageLimit}" 
+                                           class="form-control" placeholder="Để trống = không giới hạn">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Ngày bắt đầu <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" th:field="*{startsAt}" 
+                                           class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Ngày kết thúc <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" th:field="*{endsAt}" 
+                                           class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Mô tả</label>
+                            <textarea th:field="*{description}" class="form-control" rows="2" 
+                                      placeholder="Nội dung mã giảm giá..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="d-block">Trạng thái <span class="text-danger">*</span></label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="active"
+                                       id="activeOn" value="ON" 
+                                       th:checked="${coupon.active != null and coupon.active.name() == 'ON'}">
+                                <label class="form-check-label" for="activeOn">
+                                    <i class="fas fa-check-circle text-success"></i> Bật
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="active"
+                                       id="activeOff" value="OFF"
+                                       th:checked="${coupon.active != null and coupon.active.name() == 'OFF'}">
+                                <label class="form-check-label" for="activeOff">
+                                    <i class="fas fa-times-circle text-danger"></i> Tắt
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- điều hướng từ session -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Điều kiện áp dụng (Rules)</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Chọn các điều kiện cần thiết cho mã giảm giá:</p>
+
+                        <div id="rulesContainer">
+                            <!-- đơn hàng tối thiểu -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_MIN_ORDER" 
+                                       onchange="toggleRuleInput(this, 'input_MIN_ORDER')">
+                                <label class="form-check-label" for="rule_MIN_ORDER">
+                                    <strong>Áp dụng đơn từ tối thiểu X</strong>
+                                </label>
+                                <div id="input_MIN_ORDER" class="rule-input mt-2 ml-4">
+                                    <input type="number" step="0.01" class="form-control" 
+                                           name="rule_MIN_ORDER" placeholder="VD: 200000">
+                                </div>
+                            </div>
+
+                            <!-- CATEGORY_ONLY - Disabled (Category model not implemented yet) -->
+                            <!--
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_CATEGORY_ONLY" 
+                                       onchange="toggleRuleInput(this, 'input_CATEGORY_ONLY')">
+                                <label class="form-check-label" for="rule_CATEGORY_ONLY">
+                                    <strong>Áp dụng cho danh mục Y</strong>
+                                </label>
+                                <div id="input_CATEGORY_ONLY" class="rule-input mt-2 ml-4">
+                                    <input type="number" class="form-control" 
+                                           name="rule_CATEGORY_ONLY" placeholder="Nhập ID danh mục">
+                                </div>
+                            </div>
+                            -->
+
+                            <!-- chỉ 1 sản phẩm  -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_PRODUCT_ONLY" 
+                                       onchange="toggleRuleInput(this, 'input_PRODUCT_ONLY')">
+                                <label class="form-check-label" for="rule_PRODUCT_ONLY">
+                                    <strong>Áp dụng cho sản phẩm Z</strong>
+                                </label>
+                                <div id="input_PRODUCT_ONLY" class="rule-input mt-2 ml-4">
+                                    <select class="form-control" name="rule_PRODUCT_ONLY">
+                                        <option value="">-- Chọn sản phẩm --</option>
+                                        <option th:each="prod : ${products}" 
+                                                th:value="${prod.id}" 
+                                                th:text="${prod.name}"></option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- chỉ dùng 1 lần / user -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_ONE_TIME_PER_USER" 
+                                       name="rule_ONE_TIME_PER_USER" value="true">
+                                <label class="form-check-label" for="rule_ONE_TIME_PER_USER">
+                                    <strong>Chỉ dùng 1 lần / user</strong>
+                                </label>
+                            </div>
+
+                            <!-- chỉ dùng tổng X lần -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_TOTAL_USAGE_LIMIT" 
+                                       onchange="toggleRuleInput(this, 'input_TOTAL_USAGE_LIMIT')">
+                                <label class="form-check-label" for="rule_TOTAL_USAGE_LIMIT">
+                                    <strong>Chỉ dùng tổng X lần</strong>
+                                </label>
+                                <div id="input_TOTAL_USAGE_LIMIT" class="rule-input mt-2 ml-4">
+                                    <input type="number" class="form-control" 
+                                           name="rule_TOTAL_USAGE_LIMIT" placeholder="VD: 100">
+                                </div>
+                            </div>
+
+                            <!-- chỉ cho khách mới -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_NEW_CUSTOMER_ONLY" 
+                                       name="rule_NEW_CUSTOMER_ONLY" value="true">
+                                <label class="form-check-label" for="rule_NEW_CUSTOMER_ONLY">
+                                    <strong>Chỉ cho khách mới</strong>
+                                </label>
+                            </div>
+
+                            <!-- chỉ cho tài khoản VIP -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_VIP_ONLY" 
+                                       name="rule_VIP_ONLY" value="true">
+                                <label class="form-check-label" for="rule_VIP_ONLY">
+                                    <strong>Chỉ cho tài khoản VIP</strong>
+                                </label>
+                            </div>
+
+                            <!-- FLASH_SALE_TIME -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rule_FLASH_SALE_TIME" 
+                                       onchange="toggleRuleInput(this, 'input_FLASH_SALE_TIME')">
+                                <label class="form-check-label" for="rule_FLASH_SALE_TIME">
+                                    <strong>Chỉ áp dụng trong thời gian Flash Sale</strong>
+                                </label>
+                                <div id="input_FLASH_SALE_TIME" class="rule-input mt-2 ml-4">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>Bắt đầu</label>
+                                            <input type="datetime-local" class="form-control" 
+                                                   name="rule_FLASH_SALE_TIME_start">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Kết thúc</label>
+                                            <input type="datetime-local" class="form-control" 
+                                                   name="rule_FLASH_SALE_TIME_end">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow">
+                    <div class="card-body bg-light">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <a th:href="@{/admin/coupons}" class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-times"></i> Hủy bỏ
+                                </a>
+                            </div>
+                            <div class="col-md-6 text-right">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-save"></i> Lưu mã giảm giá
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <div th:replace="admin/fragments/admin-layout :: scripts"></div>
+    
+    <script>
+        function toggleRuleInput(checkbox, inputId) {
+            const input = document.getElementById(inputId);
+            if (checkbox.checked) {
+                input.classList.add('active');
+            } else {
+                input.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -3,6 +3,7 @@ package com.example.My_projectDEMO.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import com.example.My_projectDEMO.service.BannerService;
+import com.example.My_projectDEMO.service.AdminActivityService;
 import org.springframework.web.bind.annotation.GetMapping;
 import com.example.My_projectDEMO.model.Banner;
 import java.util.List;
@@ -18,9 +19,12 @@ public class BannerController {
     @Autowired
     private BannerService bannerService;
 
+    @Autowired
+    private AdminActivityService activityService;
+
     /**
      *
-      Hiển thị danh sách banner trong admin panel
+     * Hiển thị danh sách banner trong admin panel
      */
     @GetMapping("/admin/banners")
     public String showBannerList(Model model) {
@@ -49,6 +53,11 @@ public class BannerController {
     public String addBanner(@ModelAttribute Banner banner, RedirectAttributes redirectAttributes) {
         try {
             bannerService.saveBanner(banner);
+
+            // Log activity
+            activityService.logActivity("ADD", "BANNER", (long) banner.getId(),
+                    "Thêm banner mới: " + banner.getTitle());
+
             redirectAttributes.addFlashAttribute("successMessage", "Thêm banner thành công!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi xảy ra khi thêm banner!");
@@ -83,6 +92,11 @@ public class BannerController {
         try {
             banner.setId(id);
             bannerService.saveBanner(banner);
+
+            // Log activity
+            activityService.logActivity("EDIT", "BANNER", (long) id,
+                    "Cập nhật banner: " + banner.getTitle());
+
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật banner thành công!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi xảy ra khi cập nhật banner!");
@@ -96,7 +110,13 @@ public class BannerController {
     @PostMapping("/admin/banners/delete/{id}")
     public String deleteBanner(@PathVariable int id, RedirectAttributes redirectAttributes) {
         try {
+            Banner banner = bannerService.getBannerById(id).orElse(null);
             bannerService.deleteBanner(id);
+
+            // Log activity
+            activityService.logActivity("DELETE", "BANNER", (long) id,
+                    "Xóa banner" + (banner != null ? ": " + banner.getTitle() : " #" + id));
+
             redirectAttributes.addFlashAttribute("successMessage", "Xóa banner thành công!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi xảy ra khi xóa banner!");

@@ -5,20 +5,12 @@ import com.example.My_projectDEMO.model.Product;
 import com.example.My_projectDEMO.service.CartService;
 import com.example.My_projectDEMO.service.ProductService;
 import jakarta.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -31,156 +23,119 @@ public class CartController {
     @Autowired
     private ProductService productService;
 
-    // @GetMapping
-    // public String viewCart(HttpSession session, Model model) {
-    // // Kiểm tra login
-    // Object user = session.getAttribute("user");
-    // if (user == null) {
-    // model.addAttribute("cartItems", null);
-    // model.addAttribute("total", 0);
-    // model.addAttribute("message", "Bạn chưa đăng nhập. Giỏ hàng đang trống!");
-    // return "cart";
-    // }
-
-    // // Nếu đã login → dùng userId
-    // String sessionId = session.getId();
-    // Cart cart = cartService.getCart(sessionId, null);
-
-    // // Tạo danh sách cart items với thông tin sản phẩm đầy đủ
-    // List<Map<String, Object>> cartItems = new ArrayList<>();
-    // for (var item : cart.getItems()) {
-    // Optional<Product> product =
-    // productService.getProductById(item.getVariantId().intValue());
-    // if (product.isPresent()) {
-    // Map<String, Object> cartItemWithProduct = new HashMap<>();
-    // cartItemWithProduct.put("cartItem", item);
-    // cartItemWithProduct.put("product", product.get());
-    // cartItems.add(cartItemWithProduct);
-    // }
-    // }
-
-    // model.addAttribute("cartItems", cartItems);
-    // double total = cart.getItems().stream()
-    // .mapToDouble(i -> i.getPriceAtAdd() * i.getQuantity())
-    // .sum();
-    // model.addAttribute("total", total);
-
-    // return "cart";
-    // }
+    /** ================= HIỂN THỊ GIỎ HÀNG ================= */
     @GetMapping
-    public String viewCart(HttpSession session, Model model) {
+    public String viewCart(HttpSession session, Model model,
+            @RequestParam(value = "error", required = false) String error) {
+        Long userId = (Long) session.getAttribute("userId");
+        Cart cart = cartService.getCart(session, userId); // luôn có cart
+        model.addAttribute("cart", cart);
 
-        // Lấy sessionId để dùng làm mã giỏ hàng`
-        String sessionId = session.getId();
-
-        // Lấy giỏ hàng theo session (dù login hay không đều dùng chung logic)
-        Cart cart = cartService.getCart(sessionId, null);
-
-        // Giỏ hàng null thì tạo mới tránh lỗi NullPointerException
-        if (cart == null || cart.getItems() == null) {
-            model.addAttribute("cartItems", null);
-            model.addAttribute("total", 0);
-            model.addAttribute("message", "Giỏ hàng của bạn đang trống!");
-            return "cart";
-        }
-
-        // Danh sách item + thông tin sản phẩm đầy đủ
-        List<Map<String, Object>> cartItems = new ArrayList<>();
-
-        for (var item : cart.getItems()) {
-            Optional<Product> product = productService.getProductById(
-                    item.getVariantId().intValue());
-
-            Map<String, Object> cartItemMap = new HashMap<>();
-            cartItemMap.put("cartItem", item);
-
-            // Nếu product không tồn tại → vẫn add để không lỗi UI
-            cartItemMap.put("product", product.orElse(null));
-
-            cartItems.add(cartItemMap);
-        }
-
-        // Gửi danh sách sang view
-        model.addAttribute("cartItems", cartItems);
-
-        // Tổng tiền
-        double total = cart.getItems().stream()
+        double total = cart.getItems()
+                .stream()
                 .mapToDouble(i -> i.getPriceAtAdd() * i.getQuantity())
                 .sum();
-
         model.addAttribute("total", total);
 
-        return "cart";
-    }
-
-    @PostMapping("/add/{productId}")
-    public String addToCart(@PathVariable int productId,
-            @RequestParam(defaultValue = "1") int quantity,
-            @RequestParam(required = false) String selectedColor,
-            @RequestParam(required = false) String selectedSize,
-            @RequestParam(required = false) String redirectUrl,
-            HttpSession session) {
-        String sessionId = session.getId();
-        Product product = productService.getProductById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found with id: " + productId));
-        Cart cart = cartService.getCart(sessionId, null);
-        cartService.addToCart(cart, (long) productId, quantity, product.getPrice());
-        
-        // Update cart count in session
-        cartService.getCartCount(session);
-        
-        // Redirect về trang trước hoặc về product detail
-        if (redirectUrl != null && !redirectUrl.isEmpty()) {
-            return "redirect:" + redirectUrl;
+        if (error != null) {
+            model.addAttribute("cartError", error);
         }
-        return "redirect:/products/" + productId;
+        return "cart"; // => trả về template cart.html
     }
 
-    @PostMapping("/remove/{productId}")
-    public String removeFromCart(@PathVariable int productId, HttpSession session) {
-        String sessionId = session.getId();
-        Cart cart = cartService.getCart(sessionId, null);
-        cartService.removeItem(cart, (long) productId);
-        
-        // Update cart count in session
-        cartService.getCartCount(session);
-        
+    /** ================= THÊM SẢN PHẨM VỚI VARIANT ================= */
+    @PostMapping("/add/{productId}")
+    public String addToCart(
+            @PathVariable Long productId,
+            @RequestParam(defaultValue = "1") int quantity,
+            @RequestParam(required = false) String variantColor,
+            @RequestParam(required = false) String variantSize,
+            @RequestParam(required = false) String colorName,
+            @RequestParam(required = false) String sizeName,
+            HttpSession session) {
+        // Lấy user từ session nếu đã đăng nhập
+        Long userId = (Long) session.getAttribute("userId");
+
+        Optional<Product> p = productService.getProductById(productId.intValue());
+        if (p.isEmpty()) {
+            return "redirect:/cart?error=Không tìm thấy sản phẩm!";
+        }
+        if (quantity <= 0) {
+            return "redirect:/cart?error=Số lượng phải lớn hơn 0!";
+        }
+
+        // Thêm với thông tin variant nếu có
+        if (variantColor != null && variantSize != null) {
+            cartService.addToCart(p.get(), quantity, variantColor, variantSize,
+                    colorName != null ? colorName : "",
+                    sizeName != null ? sizeName : "",
+                    session, userId);
+        } else {
+            // Dùng method cũ nếu không có variant
+            cartService.addToCart(p.get(), quantity, session, userId);
+        }
+
         return "redirect:/cart";
     }
 
-    /**
-     * Cập nhật số lượng sản phẩm trong giỏ hàng
-     */
+    /** ================= XÓA SẢN PHẨM ================= */
+    @PostMapping("/remove/{productId}")
+    public String removeItem(
+            @PathVariable Long productId,
+            HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        Cart cart = cartService.getCart(session, userId);
+        boolean existed = cart.getItems().stream().anyMatch(i -> i.getProduct().getId() == productId);
+        if (!existed) {
+            return "redirect:/cart?error=Sản phẩm không tồn tại trong giỏ hàng!";
+        }
+        cartService.remove(productId, session, userId);
+        return "redirect:/cart";
+    }
+
+    /** ================= CẬP NHẬT SỐ LƯỢNG ================= */
     @PostMapping("/update/{productId}")
-    public String updateQuantity(@PathVariable int productId,
+    public String updateQuantity(
+            @PathVariable Long productId,
             @RequestParam int quantity,
             HttpSession session) {
-        String sessionId = session.getId();
-        Cart cart = cartService.getCart(sessionId, null);
-
-        // Nếu quantity = 0 thì xóa sản phẩm
-        if (quantity <= 0) {
-            cartService.removeItem(cart, (long) productId);
-        } else {
-            // Cập nhật số lượng
-            cartService.updateQuantity(cart, (long) productId, quantity);
+        Long userId = (Long) session.getAttribute("userId");
+        Cart cart = cartService.getCart(session, userId);
+        boolean existed = cart.getItems().stream().anyMatch(i -> i.getProduct().getId() == productId);
+        if (!existed) {
+            return "redirect:/cart?error=Sản phẩm không tồn tại trong giỏ hàng!";
         }
-        
-        // Update cart count in session
-        cartService.getCartCount(session);
-
+        if (quantity <= 0) {
+            return "redirect:/cart?error=Số lượng phải lớn hơn 0!";
+        }
+        cartService.updateQuantity(productId, quantity, session, userId);
         return "redirect:/cart";
     }
 
+    /** ================= XÓA TOÀN BỘ GIỎ HÀNG ================= */
     @PostMapping("/clear")
     public String clearCart(HttpSession session) {
-        String sessionId = session.getId();
-        Cart cart = cartService.getCart(sessionId, null);
-        cartService.clearCart(cart);
-        
-        // Update cart count in session
-        cartService.getCartCount(session);
-        
+        Long userId = (Long) session.getAttribute("userId");
+        cartService.clear(session, userId);
         return "redirect:/cart";
     }
+
+    /** ================= CHECKOUT CÁC SẢN PHẨM ĐÃ CHỌN ================= */
+    @PostMapping("/checkout-selected")
+    public String checkoutSelected(@RequestParam(value = "selectedItems", required = false) List<Long> selectedItemIds,
+            HttpSession session) {
+        try {
+            if (selectedItemIds == null || selectedItemIds.isEmpty()) {
+                return "redirect:/cart?error=Vui lòng chọn ít nhất một sản phẩm";
+            }
+
+            // Lưu danh sách các item đã chọn vào session
+            session.setAttribute("selectedCartItems", selectedItemIds);
+
+            return "redirect:/checkout";
+        } catch (Exception e) {
+            return "redirect:/cart?error=" + e.getMessage();
+        }
+    }
+
 }

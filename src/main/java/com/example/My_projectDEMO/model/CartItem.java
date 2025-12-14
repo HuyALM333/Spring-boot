@@ -17,7 +17,19 @@ public class CartItem {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cart_id", nullable = false)
     private Cart cart;
-    private Long variantId;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "product_id", nullable = false)
+    private Product product;
+
+    private Long variantId; // Giữ lại để tương thích nếu có variant
+
+    // Thông tin chi tiết variant để hiển thị và checkout
+    private String variantColor; // Mã màu (ví dụ: C01, C02)
+    private String variantSize; // Size (ví dụ: M, L, XL)
+    private String colorName; // Tên màu để hiển thị (ví dụ: Đen, Trắng)
+    private String sizeName; // Tên size để hiển thị (ví dụ: Medium, Large)
+
     private int quantity;
     private double priceAtAdd;
 
@@ -60,5 +72,46 @@ public class CartItem {
 
     public void setPriceAtAdd(double priceAtAdd) {
         this.priceAtAdd = priceAtAdd;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    // Getters và setters cho variant info
+    public String getVariantColor() {
+        return variantColor;
+    }
+
+    public void setVariantColor(String variantColor) {
+        this.variantColor = variantColor;
+    }
+
+    public String getVariantSize() {
+        return variantSize;
+    }
+
+    public void setVariantSize(String variantSize) {
+        this.variantSize = variantSize;
+    }
+
+    public String getColorName() {
+        return colorName;
+    }
+
+    public void setColorName(String colorName) {
+        this.colorName = colorName;
+    }
+
+    public String getSizeName() {
+        return sizeName;
+    }
+
+    public void setSizeName(String sizeName) {
+        this.sizeName = sizeName;
     }
 }

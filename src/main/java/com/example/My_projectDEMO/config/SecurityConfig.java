@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Configuration
-@EnableMethodSecurity(prePostEnabled = true) 
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
     @Autowired
@@ -32,6 +32,9 @@ public class SecurityConfig {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private AuthSuccessHandler authSuccessHandler;
 
     @Bean
     public AuthenticationProvider customAuthenticationProvider() {
@@ -102,6 +105,9 @@ public class SecurityConfig {
 
                         // User profile access
                         .requestMatchers("/profile/**").hasAnyAuthority("USER", "ADMIN", "SUPERADMIN")
+                        
+                        // Reviews - User must be logged in to submit
+                        .requestMatchers("/reviews/submit", "/reviews/*/helpful").authenticated()
 
                         // WebSocket chat
                         .requestMatchers("/ws/**", "/app/**", "/topic/**").permitAll()
@@ -110,7 +116,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/default", true) // Sử dụng logic phân quyền
+                        .successHandler(authSuccessHandler) // Sử dụng custom success handler
                         .failureUrl("/login?error=true")
                         .permitAll())
                 .logout(logout -> logout
@@ -119,6 +125,14 @@ public class SecurityConfig {
                         .invalidateHttpSession(true) // Xóa session
                         .deleteCookies("JSESSIONID") // Xóa cookies
                         .clearAuthentication(true)
+                        .addLogoutHandler((request, response, auth) -> {
+                            // Clear user session attributes khi logout
+                            if (request.getSession(false) != null) {
+                                request.getSession().removeAttribute("userId");
+                                request.getSession().removeAttribute("userEmail");
+                                request.getSession().removeAttribute("userRole");
+                            }
+                        })
                         .permitAll())
                 .sessionManagement(session -> session
                         .maximumSessions(1) // Giới hạn 1 session per user

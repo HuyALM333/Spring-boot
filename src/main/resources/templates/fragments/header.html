@@ -50,6 +50,11 @@
                                 <i class="fas fa-phone"></i>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/coupons/available}" title="Mã giảm giá" data-toggle="tooltip" data-placement="bottom">
+                                <i class="fas fa-ticket-alt"></i>
+                            </a>
+                        </li>
                     </ul>
 
                     <!-- Thanh tìm kiếm -->
@@ -89,9 +94,17 @@
                                 <a class="nav-link cart-link" th:href="@{/cart}" title="Giỏ hàng" data-toggle="tooltip" data-placement="bottom">
                                     <div class="cart-icon-wrapper">
                                         <i class="fas fa-shopping-cart"></i>
-                                        <span class="cart-badge" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+                                        <span class="cart-badge" th:text="${cartItemCount}">0</span>
                                         <div class="cart-glow"></div>
                                     </div>
+                                </a>
+                            </li>
+                            
+                            <!-- Đơn hàng (chỉ hiển thị khi đã đăng nhập) -->
+                            <li class="nav-item" sec:authorize="isAuthenticated()">
+                                <a class="nav-link auth-link" th:href="@{/orders}" title="Đơn hàng của bạn" data-toggle="tooltip" data-placement="bottom">
+                                    <i class="fas fa-clipboard-list"></i>
+                                    <span class="d-none d-lg-inline">Đơn hàng</span>
                                 </a>
                             </li>
                             

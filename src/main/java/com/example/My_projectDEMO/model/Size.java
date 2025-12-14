@@ -24,6 +24,11 @@ public class Size {
         this.idSize = idSize;
     }
 
+    // Alias method for compatibility
+    public String getId() {
+        return idSize;
+    }
+
     public String getSizeName() {
         return sizeName;
     }

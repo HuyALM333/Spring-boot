@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - ShopFashion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .product-thumbnail {
+            width: 60px !important;
+            height: 60px !important;
+            object-fit: cover !important;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .product-details h6 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .product-details small {
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+    <div class="container my-5">
+        <div class="row">
+            <!-- Thông tin đơn hàng -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4><i class="fas fa-shopping-cart"></i> Thông tin đơn hàng</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hiển thị lỗi nếu có -->
+                        <div th:if="${error}" class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+                        </div>
+
+                        <!-- Danh sách sản phẩm -->
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th>Giá</th>
+                                        <th>Số lượng</th>
+                                        <th>Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${items}">
+                                        <td>
+                                            <div class="product-info">
+                                                <img th:src="${item.product.defaultImage}" 
+                                                     th:alt="${item.product.name}"
+                                                     class="product-thumbnail" 
+                                                     onerror="this.src='https://i.postimg.cc/nV12wqGR/images.jpg'">
+                                                <div class="product-details">
+                                                    <h6 th:text="${item.product.name}">Tên sản phẩm</h6>
+                                                    <small th:text="'Danh mục: ' + ${item.product.categoryId}">Danh mục</small>
+                                                    <!-- Hiển thị thông tin variant nếu có -->
+                                                    <div th:if="${item.variantColor != null and item.variantColor != ''}" class="text-muted small">
+                                                        <span th:if="${item.colorName != null and item.colorName != ''}" 
+                                                              th:text="'Màu: ' + ${item.colorName}">Màu: Đen</span>
+                                                        <span th:if="${item.colorName == null or item.colorName == ''}" 
+                                                              th:text="'Màu: ' + ${item.variantColor}">Màu: C01</span>
+                                                    </div>
+                                                    <div th:if="${item.variantSize != null and item.variantSize != ''}" class="text-muted small">
+                                                        <span th:if="${item.sizeName != null and item.sizeName != ''}" 
+                                                              th:text="'Size: ' + ${item.sizeName}">Size: Medium</span>
+                                                        <span th:if="${item.sizeName == null or item.sizeName == ''}" 
+                                                              th:text="'Size: ' + ${item.variantSize}">Size: M</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span th:text="${#numbers.formatInteger(item.priceAtAdd, 0, 'POINT')}">0</span>₫
+                                        </td>
+                                        <td th:text="${item.quantity}"></td>
+                                        <td>
+                                            <strong th:text="${#numbers.formatInteger(item.priceAtAdd * item.quantity, 0, 'POINT')}">0</strong>₫
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3">Tạm tính:</th>
+                                        <th th:text="${#numbers.formatInteger(total, 0, 'POINT')} + '₫'"></th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3">Phí vận chuyển:</th>
+                                        <th th:text="${#numbers.formatInteger(shippingFee, 0, 'POINT')} + '₫'"></th>
+                                    </tr>
+                                    <!-- Hiển thị giảm giá nếu có -->
+                                    <tr th:if="${discount != null and discount > 0}" class="table-warning">
+                                        <th colspan="3">
+                                            <i class="fas fa-tag text-warning"></i> Giảm giá 
+                                            <span th:if="${appliedCoupon}" class="badge bg-success" th:text="${appliedCoupon}"></span>:
+                                        </th>
+                                        <th class="text-danger">
+                                            - <span th:text="${#numbers.formatInteger(discount, 0, 'POINT')}">0</span>₫
+                                        </th>
+                                    </tr>
+                                    <!-- Tổng trước giảm giá (nếu có mã giảm giá) -->
+                                    <tr th:if="${discount != null and discount > 0}" class="table-light">
+                                        <th colspan="3">Tổng trước giảm:</th>
+                                        <th>
+                                            <del class="text-muted" th:text="${#numbers.formatInteger(total + shippingFee, 0, 'POINT')} + '₫'"></del>
+                                        </th>
+                                    </tr>
+                                    <!-- Tổng sau giảm giá -->
+                                    <tr class="table-success">
+                                        <th colspan="3">
+                                            <span th:if="${discount != null and discount > 0}">Tổng sau giảm:</span>
+                                            <span th:unless="${discount != null and discount > 0}">Tổng cộng:</span>
+                                        </th>
+                                        <th class="text-success">
+                                            <strong th:text="${#numbers.formatInteger(grandTotal, 0, 'POINT')} + '₫'"></strong>
+                                        </th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form thanh toán -->
+            <div class="col-lg-4">
+                <!-- Mã giảm giá -->
+                <div class="card mb-3">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0"><i class="fas fa-ticket-alt"></i> Mã giảm giá</h6>
+                    </div>
+                    <div class="card-body">
+                        <!-- Flash messages -->
+                        <div th:if="${success}" class="alert alert-success alert-sm">
+                            <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+                        </div>
+
+                        <!-- Hiển thị mã đã apply -->
+                        <div th:if="${appliedCoupon != null}" class="mb-3">
+                            <div class="alert alert-success d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-check-circle"></i>
+                                    <strong th:text="${appliedCoupon}">CODE123</strong>
+                                    <br>
+                                    <small>Giảm: <span th:text="${#numbers.formatInteger(discount, 0, 'POINT')}">0</span>₫</small>
+                                </div>
+                                <form th:action="@{/checkout/remove-coupon}" method="post" style="margin:0;">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Form nhập mã -->
+                        <div th:if="${appliedCoupon == null}">
+                            <form th:action="@{/checkout/apply-coupon}" method="post">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="couponCode" 
+                                           placeholder="Nhập mã giảm giá" required>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-check"></i> Áp dụng
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-credit-card"></i> Thông tin thanh toán</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/checkout/pay}" method="post">
+                            <!-- Thông tin khách hàng -->
+                            <div th:if="${user == null}">
+                                <h6 class="mb-3">Thông tin khách hàng</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Họ tên *</label>
+                                    <input type="text" class="form-control" name="customerName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" class="form-control" name="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Số điện thoại *</label>
+                                    <input type="tel" class="form-control" name="phone" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Địa chỉ *</label>
+                                    <textarea class="form-control" name="address" rows="3" required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Nếu đã đăng nhập -->
+                            <div th:if="${user != null}">
+                                <h6 class="mb-3">Thông tin giao hàng</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Họ tên</label>
+                                    <input type="text" class="form-control" name="customerName" 
+                                           th:value="${user.fullName}" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" name="email" 
+                                           th:value="${user.email}" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Số điện thoại</label>
+                                    <input type="tel" class="form-control" name="phone" 
+                                           th:value="${user.phone}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Địa chỉ giao hàng *</label>
+                                    <textarea class="form-control" name="address" rows="3" 
+                                              th:text="${user.address}" required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Phương thức thanh toán -->
+                            <h6 class="mb-3">Phương thức thanh toán</h6>
+                            <div class="mb-3">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" 
+                                           value="BANKING" id="bank" checked>
+                                    <label class="form-check-label" for="bank">
+                                        <i class="fas fa-university"></i> Chuyển khoản ngân hàng
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" 
+                                           value="COD" id="cod">
+                                    <label class="form-check-label" for="cod">
+                                        <i class="fas fa-truck"></i> Thanh toán khi nhận hàng (COD)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Nút đặt hàng -->
+                            <button type="submit" class="btn btn-success w-100 btn-lg">
+                                <i class="fas fa-check"></i> Đặt hàng
+                            </button>
+                        </form>
+
+                        <div class="mt-3 text-center">
+                            <a th:href="@{/cart}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

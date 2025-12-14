@@ -2,6 +2,8 @@ package com.example.My_projectDEMO.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.ArrayList;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Email;
 
@@ -24,11 +26,9 @@ public class User {
     @Column(unique = true)
     private String email;
 
-    
     @Column(name = "password")
     private String password;
 
-    
     @Column(name = "password_hash")
     private String passwordHash;
 
@@ -41,7 +41,7 @@ public class User {
     private String address;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20) 
+    @Column(nullable = false, length = 20)
     private Role role = Role.USER;
 
     @Enumerated(EnumType.STRING)
@@ -58,6 +58,10 @@ public class User {
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    // Liên kết với Orders
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Order> orders = new ArrayList<>();
 
     @PrePersist
     public void onCreate() {
@@ -206,5 +210,13 @@ public class User {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<Order> getOrders() {
+        return orders;
+    }
+
+    public void setOrders(List<Order> orders) {
+        this.orders = orders;
     }
 }
