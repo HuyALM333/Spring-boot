@@ -70,7 +70,6 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Variant> variants = new ArrayList<>();
 
-
     // Constructors
     public Product() {
     }
@@ -225,9 +224,14 @@ public class Product {
     public void setSeoMetaDesc(String seoMetaDesc) {
         this.seoMetaDesc = seoMetaDesc;
     }
-    public List<Variant> getVariants() { return variants; }
-    public void setVariants(List<Variant> variants) { this.variants = variants; }
 
+    public List<Variant> getVariants() {
+        return variants;
+    }
+
+    public void setVariants(List<Variant> variants) {
+        this.variants = variants;
+    }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
@@ -252,6 +256,7 @@ public class Product {
     public void setStatus(boolean status) {
         this.status = status;
     }
+
     // Productdetail
 
     public List<ProductDetail> getProductDetails() {

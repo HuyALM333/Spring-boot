@@ -52,7 +52,7 @@ public class UserReviewController {
             Optional<User> userOpt = userRepository.findByEmail(email);
             if (userOpt.isEmpty()) {
                 redirectAttributes.addFlashAttribute("error", "Không tìm thấy thông tin người dùng!");
-                return "redirect:/product/" + productId;
+                return "redirect:/products/" + productId;
             }
 
             User user = userOpt.get();
@@ -75,13 +75,13 @@ public class UserReviewController {
             if (!hasPurchased) {
                 redirectAttributes.addFlashAttribute("error",
                         "Bạn chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã được giao thành công!");
-                return "redirect:/product/" + productId;
+                return "redirect:/products/" + productId;
             }
 
             // RÀNG BUỘC 2: Kiểm tra đã review chưa (mỗi người chỉ được đánh giá 1 lần)
             if (reviewRepository.existsByUserIdAndProductId(user.getId(), productId)) {
                 redirectAttributes.addFlashAttribute("error", "Bạn đã đánh giá sản phẩm này rồi!");
-                return "redirect:/product/" + productId;
+                return "redirect:/products/" + productId;
             }
 
             // Tạo review mới
@@ -101,9 +101,10 @@ public class UserReviewController {
                     "Cảm ơn bạn đã đánh giá! Đánh giá của bạn đang chờ được duyệt.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi: " + e.getMessage());
+            e.printStackTrace();
         }
 
-        return "redirect:/product/" + productId;
+        return "redirect:/products/" + productId;
     }
 
     /**

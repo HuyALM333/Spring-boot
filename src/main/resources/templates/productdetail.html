@@ -11,11 +11,24 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/cssUser/productdetail.css}">
-    <link rel="stylesheet" th:href="@{/css/cssUser/review.css}">
 </head>
 <body>
     <!-- Header -->
     <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+    <!-- Success/Error Messages -->
+    <div class="container mt-3">
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
 
     <!-- Breadcrumb -->
     <div class="container mt-3">
@@ -177,11 +190,12 @@
                             <input type="hidden" name="redirectUrl" th:value="@{'/products/' + ${product.id}}">
                             
                             <button type="submit" class="btn-add-cart" id="addToCartBtn">
-                                <i class="fas fa-cart-plus"></i> Thêm Vào Giỏ Hàng
+                                <i class="fas fa-cart-plus"></i> 
+                                <span>Thêm Vào Giỏ Hàng</span>
                             </button>
                         </form>
                         <button class="btn-buy-now">
-                            Mua Ngay
+                            <span>Mua Ngay</span>
                         </button>
                     </div>
                 </div>

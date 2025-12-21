@@ -44,7 +44,7 @@ public class SecurityConfig {
                 String email = authentication.getName();
                 String password = authentication.getCredentials().toString();
 
-                System.out.println("🔍 DEBUG: Attempting login for email: " + email);
+                System.out.println(" DEBUG: Attempting login for email: " + email);
 
                 Optional<User> userOpt = userService.findByEmail(email);
                 if (userOpt.isEmpty()) {
@@ -53,7 +53,7 @@ public class SecurityConfig {
                 }
 
                 User user = userOpt.get();
-                System.out.println("✅ DEBUG: User found: " + user.getEmail() + ", Role: " + user.getRole());
+                System.out.println(" DEBUG: User found: " + user.getEmail() + ", Role: " + user.getRole());
 
                 // Kiểm tra password
                 if (!passwordEncoder.matches(password, user.getPassword())) {
@@ -61,7 +61,7 @@ public class SecurityConfig {
                     throw new BadCredentialsException("Invalid password");
                 }
 
-                System.out.println("✅ DEBUG: Password correct for user: " + email + ", Role: " + user.getRole());
+                System.out.println(" DEBUG: Password correct for user: " + email + ", Role: " + user.getRole());
 
                 // Tạo authorities
                 List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(user.getRole().name()));
@@ -88,7 +88,8 @@ public class SecurityConfig {
                                 "/products/productdetail/**")
                         .permitAll()
                         .requestMatchers("/login", "/register").permitAll()
-                        .requestMatchers("/admin/login").permitAll() // ✅ Admin login page public
+                        .requestMatchers("/forgot-password", "/verify-code", "/reset-password").permitAll() //
+                        .requestMatchers("/admin/login").permitAll() // ư
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/static/**", "/webjars/**").permitAll()
 
                         // Default redirect after login - cần authentication
@@ -105,7 +106,7 @@ public class SecurityConfig {
 
                         // User profile access
                         .requestMatchers("/profile/**").hasAnyAuthority("USER", "ADMIN", "SUPERADMIN")
-                        
+
                         // Reviews - User must be logged in to submit
                         .requestMatchers("/reviews/submit", "/reviews/*/helpful").authenticated()
 

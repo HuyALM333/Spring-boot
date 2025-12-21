@@ -1,174 +1,332 @@
+    .banner-section {
+      margin: 0 !important;
+      padding: 0;
+    }
 
     .banner-container {
       position: relative;
       width: 100%;
-      height: 50vh; /* 50% chiều cao màn hình */
+      height: 480px;
+      /* Cao hơn, giống Shopee/Lazada */
       overflow: hidden;
-      border-radius: 10px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-radius: 0;
+      /* Bỏ border-radius để full width */
+      box-shadow: none;
+      margin-bottom: 20px;
     }
-    
+
     .banner-slide {
       position: absolute;
       width: 100%;
       height: 100%;
       opacity: 0;
-      transition: opacity 0.5s ease-in-out;
+      transition: opacity 0.8s ease-in-out;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 30px 50px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 0 8%;
+      /* Padding theo % để responsive */
+      background: linear-gradient(135deg, #560aed 0%, #ff6b35 50%, #efb806 100%);
+      /* Gradient cam đỏ giống Shopee */
     }
-    
+
     .banner-slide.active {
       opacity: 1;
+      z-index: 1;
     }
-    
+
     .banner-text {
-      flex: 1;
+      flex: 0 0 45%;
+      /* Cố định width 45% */
       color: white;
       z-index: 2;
-      padding-right: 30px;
+      padding-right: 40px;
+      animation: slideInLeft 0.8s ease-out;
     }
-    
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
     .banner-title {
-      font-size: 3rem;
-      font-weight: bold;
+      font-size: 3.5rem;
+      /* Lớn hơn */
+      font-weight: 800;
+      /* Bold hơn */
       margin-bottom: 20px;
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.4);
+      letter-spacing: -1px;
+      line-height: 1.2;
     }
-    
+
     .banner-subtitle {
-      font-size: 1.4rem;
-      margin-bottom: 25px;
-      opacity: 0.9;
-      line-height: 1.5;
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      opacity: 0.95;
+      line-height: 1.6;
+      font-weight: 300;
     }
-    
+
     .banner-image {
-      flex: 1.2;
-      text-align: center;
+      flex: 0 0 50%;
+      /* Ảnh chiếm 50% */
+      text-align: right;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
+      animation: slideInRight 0.8s ease-out;
     }
-    
+
     .banner-image img {
       max-width: 100%;
-      max-height: 80%;
+      max-height: 100%;
       width: auto;
-      height: auto;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-      object-fit: contain;
+      height: 380px;
+      /* Height cố định để ảnh to hơn */
+      border-radius: 16px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+      object-fit: cover;
+      /* Cover để lấp đầy không gian */
+      transition: transform 0.3s ease;
     }
-    
+
+    .banner-image img:hover {
+      transform: scale(1.03);
+    }
+
     .banner-nav {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(255,255,255,0.8);
+      background: rgba(255, 255, 255, 0.9);
       border: none;
       border-radius: 50%;
-      width: 50px;
-      height: 50px;
-      font-size: 20px;
+      width: 45px;
+      height: 45px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
       cursor: pointer;
-      transition: background 0.3s;
-      z-index: 3;
+      transition: all 0.3s ease;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
-    
+
     .banner-nav:hover {
-      background: rgba(255,255,255,1);
+      background: rgba(255, 255, 255, 1);
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
-    
+
     .banner-prev {
-      left: 20px;
+      left: 15px;
     }
-    
+
     .banner-next {
-      right: 20px;
+      right: 15px;
     }
-    
+
     .banner-indicators {
       position: absolute;
-      bottom: 20px;
+      bottom: 25px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 10px;
-      z-index: 3;
+      gap: 8px;
+      z-index: 10;
     }
-    
+
     .indicator {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: rgba(255,255,255,0.5);
+      background: rgba(255, 255, 255, 0.5);
       cursor: pointer;
-      transition: background 0.3s;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
     }
-    
+
+    .indicator:hover {
+      background: rgba(255, 255, 255, 0.8);
+      transform: scale(1.2);
+    }
+
     .indicator.active {
-      background: rgba(255,255,255,1);
+      background: rgba(255, 255, 255, 1);
+      width: 26px;
+      border-radius: 5px;
+      border: 2px solid rgba(255, 255, 255, 0.8);
     }
-    
+
     .no-banners {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #3706ea 0%, #040fec 50%, #05adea 100%);
       color: white;
       text-align: center;
-      padding: 80px 20px;
-      border-radius: 10px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      height: 50vh;
+      padding: 100px 20px;
+      border-radius: 0;
+      box-shadow: none;
+      height: 420px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
-    
+
     .no-banners h2 {
-      font-size: 2rem;
+      font-size: 2.5rem;
+      font-weight: 700;
       margin-bottom: 15px;
     }
-    
+
     .no-banners p {
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       opacity: 0.9;
     }
-    
+
+    /* Responsive cho tablet */
+    @media (max-width: 992px) {
+      .banner-container {
+        height: 350px;
+      }
+
+      .banner-slide {
+        padding: 0 5%;
+      }
+
+      .banner-title {
+        font-size: 2.8rem;
+      }
+
+      .banner-subtitle {
+        font-size: 1.3rem;
+      }
+
+      .banner-image img {
+        height: 320px;
+      }
+    }
+
     /* Responsive cho mobile */
     @media (max-width: 768px) {
       .banner-container {
-        height: 60vh;
+        height: 500px;
+        /* Cao hơn cho mobile để chứa layout dọc */
       }
-      
+
       .banner-slide {
         flex-direction: column;
-        padding: 20px;
+        padding: 30px 20px;
         text-align: center;
+        justify-content: center;
       }
-      
+
       .banner-text {
+        flex: 0 0 auto;
         padding-right: 0;
-        margin-bottom: 20px;
+        margin-bottom: 30px;
+        width: 100%;
       }
-      
+
       .banner-title {
-        font-size: 2rem;
+        font-size: 2.2rem;
       }
-      
+
       .banner-subtitle {
         font-size: 1.1rem;
       }
-      
+
       .banner-image {
-        flex: 1;
+        flex: 0 0 auto;
+        width: 100%;
+        justify-content: center;
       }
-      
+
+      .banner-image img {
+        height: 250px;
+        width: auto;
+        max-width: 90%;
+      }
+
+      .banner-nav {
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+      }
+
+      .banner-prev {
+        left: 10px;
+      }
+
+      .banner-next {
+        right: 10px;
+      }
+
+      .banner-indicators {
+        bottom: 15px;
+        gap: 6px;
+      }
+
+      .indicator {
+        width: 8px;
+        height: 8px;
+      }
+
+      .indicator.active {
+        width: 20px;
+      }
+
       .no-banners {
-        height: 60vh;
-        padding: 40px 20px;
+        height: 500px;
+        padding: 50px 20px;
+      }
+
+      .no-banners h2 {
+        font-size: 1.8rem;
+      }
+
+      .no-banners p {
+        font-size: 1rem;
+      }
+    }
+
+    /* Extra small devices */
+    @media (max-width: 480px) {
+      .banner-container {
+        height: 450px;
+      }
+
+      .banner-title {
+        font-size: 1.8rem;
+      }
+
+      .banner-subtitle {
+        font-size: 1rem;
+      }
+
+      .banner-image img {
+        height: 200px;
       }
     }

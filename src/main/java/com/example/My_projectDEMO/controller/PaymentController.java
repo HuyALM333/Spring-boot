@@ -224,7 +224,7 @@ public class PaymentController {
         }
     }
 
-    // Mock thanh toán thành công - CHỈ DÙNG CHO TEST
+    // Mock thanh toán thành công 
     @PostMapping("/mock/success/{orderId}")
     @ResponseBody
     public String mockPaymentSuccess(@PathVariable Long orderId, HttpSession session) {

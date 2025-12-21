@@ -308,7 +308,7 @@
                             </div>
                             <!-- Nút đánh giá - chỉ hiện khi đơn đã giao -->
                             <div th:if="${order.orderStatus.name() == 'DELIVERED'}" style="margin-top: 8px;">
-                                <a th:href="@{'/product/' + ${item.product.id}}" 
+                                <a th:href="@{'/products/' + ${item.product.id}}" 
                                    class="btn btn-sm btn-outline-warning"
                                    style="font-size: 12px; padding: 4px 12px;">
                                     <i class="fas fa-star"></i> Đánh giá sản phẩm

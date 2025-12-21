@@ -1,9 +1,9 @@
 <!-- Fragment Banner ShopFashion -->
-<div th:fragment="banners">
+<div th:fragment="banners" style="margin: 0; padding: 0; width: 100%;">
   <!-- CSS cho banner -->
     <link rel="stylesheet" th:href="@{/css/cssUser/banner.css}">
 
-  <section class="banner-section mb-4">
+  <section class="banner-section">
     <!-- Hiển thị banner từ cơ sở dữ liệu -->
     <div th:if="${banners != null && !banners.isEmpty()}" class="banner-container" id="bannerContainer">
       
@@ -50,26 +50,41 @@
   <script>
     let current = 0;
     const slides = document.querySelectorAll('.banner-slide');
+    const indicators = document.querySelectorAll('.indicator');
     const total = slides.length;
 
-    function showSlide() {
+    function showSlide(index) {
+      // Remove active class from all slides and indicators
       slides.forEach(s => s.classList.remove('active'));
-      if (slides[current]) slides[current].classList.add('active');
+      indicators.forEach(i => i.classList.remove('active'));
+      
+      // Add active class to current slide and indicator
+      if (slides[index]) {
+        slides[index].classList.add('active');
+      }
+      if (indicators[index]) {
+        indicators[index].classList.add('active');
+      }
     }
 
     function nextSlide() {
       current = (current + 1) % total;
-      showSlide();
+      showSlide(current);
     }
 
     function previousSlide() {
       current = (current - 1 + total) % total;
-      showSlide();
+      showSlide(current);
     }
 
-    // Tự động chuyển sau 4 giây
+    function currentSlide(index) {
+      current = index;
+      showSlide(current);
+    }
+
+    // Tự động chuyển sau 5 giây (chậm hơn để xem kỹ)
     if (total > 1) {
-      setInterval(nextSlide, 4000);
+      setInterval(nextSlide, 5000);
     }
   </script>
 </div>
