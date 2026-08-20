@@ -220,20 +220,161 @@ The application is designed for **local development** with H2 database (PostgreS
 
 ### 1. User Authentication Flow
 
-<img width="1536" height="1024" alt="ChatGPT Image 12_49_59 20 thg 8, 2026" src="https://github.com/user-attachments/assets/d8c075c3-45ad-44e3-8d2c-b8d05e6acda5" />
-
+```
+┌─────────┐     ┌───────────┐     ┌────────────┐     ┌──────────┐     ┌──────────┐
+│ Browser │     │ AuthFilter│     │ AuthSuccess │     │ UserSvc  │     │   DB     │
+│ (Client)│     │(Security) │     │  Handler   │     │          │     │          │
+└────┬────┘     └─────┬─────┘     └─────┬──────┘     └────┬─────┘     └────┬─────┘
+     │                │                  │                 │               │
+     │  GET /login    │                  │                 │               │
+     │───────────────▶│                  │                 │               │
+     │  Login page    │                  │                 │               │
+     │◀───────────────│                  │                 │               │
+     │                │                  │                 │               │
+     │ POST /login    │                  │                 │               │
+     │ (email+pass)   │                  │                 │               │
+     │───────────────▶│                  │                 │               │
+     │                │ Authenticate     │                 │               │
+     │                │─────────────────▶│                 │               │
+     │                │                  │  loadUserByEmail│               │
+     │                │                  │────────────────▶│               │
+     │                │                  │                 │──────────────▶│
+     │                │                  │                 │◀──────────────│
+     │                │                  │  User found     │               │
+     │                │                  │◀────────────────│               │
+     │                │                  │                 │               │
+     │                │                  │  BCrypt match?  │               │
+     │                │                  │  Set session    │               │
+     │                │                  │  (userId, email)│               │
+     │                │                  │                 │               │
+     │                │   Success        │  Merge cart     │               │
+     │                │◀─────────────────│                 │               │
+     │                │                  │                 │               │
+     │  Redirect /    │                  │                 │               │
+     │◀───────────────│                  │                 │               │
+     │                │                  │                 │               │
+```
 
 ### 2. Shopping Cart & Checkout Flow
 
-<img width="1536" height="1024" alt="ChatGPT Image 12_49_59 20 thg 8, 2026" src="https://github.com/user-attachments/assets/48e1c0e7-8eea-4b7a-8c7d-a9d4f171172c" />
+```
+┌─────────┐     ┌───────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐     ┌───────────┐
+│ Browser │     │ CartCtrl  │     │Checkout  │     │ OrderSvc │     │PaymentSvc│     │ VNPay GW │
+│(Client) │     │           │     │Controller│     │          │     │          │     │          │
+└────┬────┘     └─────┬─────┘     └────┬─────┘     └────┬─────┘     └────┬─────┘     └─────┬────┘
+     │                │                │                 │               │                 │
+     │ POST /cart/add │                │                 │               │                 │
+     │───────────────▶│                │                 │               │                 │
+     │◀───────────────│                │                 │               │                 │
+     │                │                │                 │               │                 │
+     │ GET /checkout  │                │                 │               │                 │
+     │────────────────────────────────▶│                 │               │                 │
+     │                │                │ Validate stock  │               │                 │
+     │                │                │────────────────▶│               │                 │
+     │                │                │◀────────────────│               │                 │
+     │ Checkout form  │                │                 │               │                 │
+     │◀────────────────────────────────│                 │               │                 │
+     │                │                │                 │               │                 │
+     │ POST /checkout │                │                 │               │                 │
+     │────────────────────────────────▶│                 │               │                 │
+     │                │                │ Create Order    │               │                 │
+     │                │                │────────────────▶│               │                 │
+     │                │                │ Apply coupon    │               │                 │
+     │                │                │ Create payment  │               │                 │
+     │                │                │                 │──────────────▶│                 │
+     │                │                │                 │               │  Build QR       │
+     │                │                │                 │               │────────────────▶│
+     │                │                │                 │               │◀────────────────│
+     │                │                │  Payment URL    │               │                 │
+     │                │                │◀────────────────│               │                 │
+     │  Redirect to   │                │                 │               │                 │
+     │  VNPay URL     │                │                 │               │                 │
+     │◀────────────────────────────────│                 │               │                 │
+     │                │                │                 │               │                 │
+     │  (User pays on VNPay page)      │                 │               │                 │
+     │─────────────────────────────────────────────────────────────────▶│                 │
+     │◀──────────────────────────────────────────────────────────────────│                 │
+     │                │                │                 │               │                 │
+     │ GET /checkout/ │                │                 │               │                 │
+     │ success?order= │                │                 │               │                 │
+     │────────────────────────────────▶│                 │               │                 │
+     │                │                │ Confirm order   │               │                 │
+     │                │                │ Send email      │               │                 │
+     │ Success page   │                │ Generate invoice│               │                 │
+     │◀────────────────────────────────│                 │               │                 │
+```
 
 ### 3. Order Management Flow
 
-<img width="1536" height="1024" alt="ChatGPT Image 12_49_59 20 thg 8, 2026" src="https://github.com/user-attachments/assets/28d9eac5-84f0-44a7-9605-8121331524fd" />
+```
+┌─────────┐     ┌───────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
+│ Browser │     │OrderCtrl  │     │ OrderSvc │     │  Email   │     │   DB     │
+│(Client) │     │           │     │          │     │ Service  │     │          │
+└────┬────┘     └─────┬─────┘     └────┬─────┘     └────┬─────┘     └────┬─────┘
+     │                │                │                 │               │
+     │ GET /orders    │                │                 │               │
+     │───────────────▶│                │                 │               │
+     │                │ findByUser()   │                 │               │
+     │                │────────────────▶│                 │               │
+     │                │                │────────────────▶│               │
+     │                │◀────────────────│                 │               │
+     │ Order list     │◀────────────────│                 │               │
+     │◀───────────────│                │                 │               │
+     │                │                │                 │               │
+     │ GET /orders/5  │                │                 │               │
+     │───────────────▶│                │                 │               │
+     │                │ findById()     │                 │               │
+     │                │────────────────▶│                 │               │
+     │                │◀────────────────│                 │               │
+     │ Order detail   │                │                 │               │
+     │◀───────────────│                │                 │               │
+     │                │                │                 │               │
+     │ POST /orders/5 │                │                 │               │
+     │ /cancel        │                │                 │               │
+     │───────────────▶│                │                 │               │
+     │                │ Cancel order   │                 │               │
+     │                │────────────────▶│                 │               │
+     │                │                │ Restore stock   │               │
+     │                │                │ Send cancel     │               │
+     │                │                │ email           │               │
+     │                │                │────────────────▶│               │
+     │                │◀────────────────│                 │               │
+     │◀───────────────│                │                 │               │
+```
 
 ### 4. Admin Product Management Flow
 
-<img width="1536" height="1024" alt="ChatGPT Image 12_49_59 20 thg 8, 2026" src="https://github.com/user-attachments/assets/e20ee540-a36e-4c93-853b-2a7a1a1f61bd" />
+```
+┌─────────┐     ┌───────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
+│ Browser │     │ AdminCtrl │     │ProductSvc│     │Activity  │     │   DB     │
+│(Client) │     │           │     │          │     │ Service  │     │          │
+└────┬────┘     └─────┬─────┘     └────┬─────┘     └────┬─────┘     └────┬─────┘
+     │                │                │               │               │
+     │ GET /admin/    │                │               │               │
+     │ products       │                │               │               │
+     │───────────────▶│                 │                              │
+     │                │ getAllProducts()│               │               │
+     │                │────────────────▶│               │               │
+     │                │◀────────────────│               │               │
+     │ Product list   │                 │               │               │
+     │◀───────────────│                 │               │               │
+     │                │                 │               │               │
+     │ POST /admin/   │                 │               │               │
+     │ products/save  │                 │               │               │
+     │───────────────▶│                 │               │               │
+     │                │ Create product  │               │               │
+     │                │────────────────▶│               │               │
+     │                │  Save product   │               │               │
+     │                │                 │──────────────▶│               │
+     │                │                 │               │ Log activity  │
+     │                │                 │               │──────────────▶│
+     │                │◀────────────────│               │               │
+     │ Redirect to    │                 │               │               │
+     │ product list   │                 │               │               │
+     │◀───────────────│                 │               │               │
+```
+
+---
 
 
 ## 📁 Project Structure
