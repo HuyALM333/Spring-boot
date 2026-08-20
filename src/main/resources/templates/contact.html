@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên Hệ - ShopFashion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .contact-section {
+            padding: 40px 0;
+        }
+        .contact-info {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            height: 100%;
+        }
+        .contact-info i {
+            color: #007bff;
+            margin-right: 10px;
+        }
+        .contact-form {
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .contact-form .form-control {
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .contact-form .btn-submit {
+            background: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+        }
+        .contact-form .btn-submit:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+    <div class="container contact-section">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-5">Liên Hệ</h1>
+                <p class="text-muted">Chúng tôi luôn sẵn sàng lắng nghe bạn</p>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div class="row mb-4">
+            <div class="col-md-8 mx-auto">
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Contact Info -->
+            <div class="col-md-4 mb-4">
+                <div class="contact-info">
+                    <h3 class="mb-4">Thông Tin</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Hà Nội, Việt Nam</p>
+                    <p><i class="fas fa-phone"></i> 0123 456 789</p>
+                    <p><i class="fas fa-envelope"></i> contact@shopfashion.com</p>
+                    <p><i class="fas fa-clock"></i> Thứ 2 - Thứ 7: 8:00 - 21:00</p>
+                    <hr>
+                    <h5>Kết nối với chúng tôi</h5>
+                    <div class="mt-3">
+                        <a href="#" class="btn btn-outline-primary btn-sm me-2"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="btn btn-outline-info btn-sm me-2"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-danger btn-sm"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="col-md-8 mb-4">
+                <div class="contact-form">
+                    <h3 class="mb-4">Gửi Tin Nhắn</h3>
+                    <form th:action="@{/lienhe}" method="post" th:object="${contact}">
+                        <div class="mb-3">
+                            <label class="form-label">Họ Tên</label>
+                            <input type="text" class="form-control" th:field="*{name}" placeholder="Nhập tên của bạn" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" th:field="*{email}" placeholder="Nhập email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tin Nhắn</label>
+                            <textarea class="form-control" th:field="*{message}" rows="5" placeholder="Nhập nội dung..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-paper-plane me-2"></i>Gửi Tin Nhắn
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

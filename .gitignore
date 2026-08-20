@@ -35,3 +35,6 @@ build/
 # Local environment variable files
 .env
 .env.local
+
+# H2 Database files
+data/

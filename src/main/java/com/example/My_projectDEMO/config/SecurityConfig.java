@@ -110,9 +110,6 @@ public class SecurityConfig {
                         // Reviews - User must be logged in to submit
                         .requestMatchers("/reviews/submit", "/reviews/*/helpful").authenticated()
 
-                        // WebSocket chat
-                        .requestMatchers("/ws/**", "/app/**", "/topic/**").permitAll()
-
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

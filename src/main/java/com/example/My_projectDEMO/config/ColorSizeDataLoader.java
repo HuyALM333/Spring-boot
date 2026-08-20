@@ -29,16 +29,16 @@ public class ColorSizeDataLoader implements CommandLineRunner {
             if (colorRepository.count() == 0) {
                 System.out.println("Loading default colors...");
 
-                colorRepository.save(createColor("RED", "Đỏ"));
-                colorRepository.save(createColor("BLUE", "Xanh dương"));
-                colorRepository.save(createColor("GREEN", "Xanh lá"));
-                colorRepository.save(createColor("BLACK", "Đen"));
-                colorRepository.save(createColor("WHITE", "Trắng"));
-                colorRepository.save(createColor("YELLOW", "Vàng"));
-                colorRepository.save(createColor("PINK", "Hồng"));
-                colorRepository.save(createColor("PURPLE", "Tím"));
-                colorRepository.save(createColor("ORANGE", "Cam"));
-                colorRepository.save(createColor("BROWN", "Nâu"));
+                colorRepository.save(createColor("C01", "Đen"));
+                colorRepository.save(createColor("C02", "Trắng"));
+                colorRepository.save(createColor("C03", "Xanh Navy"));
+                colorRepository.save(createColor("C04", "Xám"));
+                colorRepository.save(createColor("C05", "Be"));
+                colorRepository.save(createColor("C06", "Đỏ"));
+                colorRepository.save(createColor("C07", "Xanh Denim"));
+                colorRepository.save(createColor("C08", "Hồng"));
+                colorRepository.save(createColor("C09", "Xanh Lá"));
+                colorRepository.save(createColor("C10", "Vàng"));
 
                 System.out.println("Loaded " + colorRepository.count() + " default colors.");
             } else {
@@ -55,14 +55,11 @@ public class ColorSizeDataLoader implements CommandLineRunner {
             if (sizeRepository.count() == 0) {
                 System.out.println("Loading default sizes...");
 
-                sizeRepository.save(createSize("XS", "Extra Small"));
                 sizeRepository.save(createSize("S", "Small"));
                 sizeRepository.save(createSize("M", "Medium"));
                 sizeRepository.save(createSize("L", "Large"));
                 sizeRepository.save(createSize("XL", "Extra Large"));
-                sizeRepository.save(createSize("XXL", "Double Extra Large"));
-                sizeRepository.save(createSize("XXXL", "Triple Extra Large"));
-                sizeRepository.save(createSize("FREESIZE", "Free Size"));
+                sizeRepository.save(createSize("XXL", "Double XL"));
 
                 System.out.println("Loaded " + sizeRepository.count() + " default sizes.");
             } else {

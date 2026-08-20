@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Thông tin cá nhân</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+        .profile-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 40px;
+        }
+        .profile-body {
+            padding: 30px;
+        }
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        .btn-save:hover {
+            opacity: 0.9;
+            color: white;
+        }
+        .nav-tabs .nav-link {
+            color: #666;
+            font-weight: 500;
+            border: none;
+            padding: 12px 24px;
+        }
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            background: transparent;
+        }
+        .tab-content {
+            padding: 30px 0;
+        }
+        .password-section {
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+    <div class="profile-container">
+        <!-- Thông báo -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span th:text="${success}">Thành công</span>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <span th:text="${error}">Lỗi</span>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+
+        <div class="profile-card">
+            <!-- Header -->
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3 th:text="${user.fullName}">Tên người dùng</h3>
+                <p class="mb-0" style="opacity: 0.9;">
+                    <i class="fas fa-envelope mr-1"></i>
+                    <span th:text="${user.email}">email@example.com</span>
+                </p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="px-4 pt-3">
+                <ul class="nav nav-tabs" id="profileTab" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="info-tab" data-toggle="tab" href="#info" role="tab">
+                            <i class="fas fa-user-edit mr-1"></i> Thông tin cá nhân
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="password-tab" data-toggle="tab" href="#password" role="tab">
+                            <i class="fas fa-key mr-1"></i> Đổi mật khẩu
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="profile-body">
+                <div class="tab-content" id="profileTabContent">
+                    <!-- Tab thông tin cá nhân -->
+                    <div class="tab-pane fade show active" id="info" role="tabpanel">
+                        <form th:action="@{/profile/update}" method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="fullName">
+                                            <i class="fas fa-user mr-1"></i> Họ và tên
+                                        </label>
+                                        <input type="text" class="form-control" id="fullName" name="fullName"
+                                               th:value="${user.fullName}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="email">
+                                            <i class="fas fa-envelope mr-1"></i> Email
+                                        </label>
+                                        <input type="email" class="form-control" id="email"
+                                               th:value="${user.email}" disabled readonly
+                                               style="background: #f5f5f5; cursor: not-allowed;">
+                                        <small class="text-muted">Email không thể thay đổi</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="phone">
+                                            <i class="fas fa-phone mr-1"></i> Số điện thoại
+                                        </label>
+                                        <input type="text" class="form-control" id="phone" name="phone"
+                                               th:value="${user.phone}" placeholder="Nhập số điện thoại">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>
+                                            <i class="fas fa-tag mr-1"></i> Vai trò
+                                        </label>
+                                        <input type="text" class="form-control"
+                                               th:value="${user.role}" disabled readonly
+                                               style="background: #f5f5f5; cursor: not-allowed;">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="address">
+                                    <i class="fas fa-map-marker-alt mr-1"></i> Địa chỉ
+                                </label>
+                                <textarea class="form-control" id="address" name="address" rows="2"
+                                          placeholder="Nhập địa chỉ của bạn" th:text="${user.address}"></textarea>
+                            </div>
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-save">
+                                    <i class="fas fa-save mr-1"></i> Lưu thay đổi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Tab đổi mật khẩu -->
+                    <div class="tab-pane fade" id="password" role="tabpanel">
+                        <div class="password-section mx-auto">
+                            <form th:action="@{/profile/change-password}" method="post">
+                                <div class="form-group">
+                                    <label for="currentPassword">
+                                        <i class="fas fa-lock mr-1"></i> Mật khẩu hiện tại
+                                    </label>
+                                    <input type="password" class="form-control" id="currentPassword"
+                                           name="currentPassword" required
+                                           placeholder="Nhập mật khẩu hiện tại">
+                                </div>
+                                <div class="form-group">
+                                    <label for="newPassword">
+                                        <i class="fas fa-key mr-1"></i> Mật khẩu mới
+                                    </label>
+                                    <input type="password" class="form-control" id="newPassword"
+                                           name="newPassword" required minlength="6"
+                                           placeholder="Ít nhất 6 ký tự">
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmPassword">
+                                        <i class="fas fa-check-circle mr-1"></i> Xác nhận mật khẩu mới
+                                    </label>
+                                    <input type="password" class="form-control" id="confirmPassword"
+                                           name="confirmPassword" required
+                                           placeholder="Nhập lại mật khẩu mới">
+                                </div>
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-save">
+                                        <i class="fas fa-exchange-alt mr-1"></i> Đổi mật khẩu
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút quay lại -->
+        <div class="text-center mt-3">
+            <a href="/" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left mr-1"></i> Quay lại trang chủ
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Tự động ẩn thông báo sau 5 giây
+        $(document).ready(function() {
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

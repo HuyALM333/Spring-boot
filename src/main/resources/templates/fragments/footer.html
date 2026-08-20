@@ -1,63 +1,70 @@
 <!-- fragments/footer.html -->
 <div th:fragment="siteFooter">
-  <footer class="site-footer bg-dark text-light mt-5 pt-4 pb-3">
+  <footer class="site-footer" style="background: linear-gradient(135deg, #2D3436 0%, #1a1a2e 100%); color: rgba(255,255,255,0.9); margin-top: 60px; padding: 60px 0 0;">
     <div class="container">
       <div class="row">
         <!-- Thông tin -->
-        <div class="col-md-6 mb-3">
-          <h6>THÔNG TIN</h6>
-          <p class="small">
-            Công ty Cổ phần Đầu tư Thế Giới Di Động (MWG) là nhà bán lẻ số 1 Việt Nam về doanh thu và lợi nhuận,
-            với mạng lưới hơn 3.400 cửa hàng trên toàn quốc. MWG vận hành các chuỗi bán lẻ thegioididong.com,
-            Điện Máy Xanh, Bách Hoá Xanh. Ngoài ra, MWG đã mở rộng ra thị trường nước ngoài với chuỗi bán lẻ
-            điện thoại và điện máy tại Campuchia.
+        <div class="col-md-4 mb-4">
+          <h5 style="color: white; font-weight: 700; margin-bottom: 20px;">
+            <i class="fas fa-tshirt" style="color: #6C5CE7;"></i> ShopFashion
+          </h5>
+          <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem; line-height: 1.8;">
+            Cửa hàng thời trang trực tuyến hàng đầu, mang đến những sản phẩm chất lượng cao với giá cả hợp lý. 
+            Chúng tôi cam kết mang lại trải nghiệm mua sắm tốt nhất cho khách hàng.
           </p>
+          <div style="margin-top: 20px;">
+            <a href="#" class="mr-3" style="color: rgba(255,255,255,0.6); font-size: 1.2rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="mr-3" style="color: rgba(255,255,255,0.6); font-size: 1.2rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="mr-3" style="color: rgba(255,255,255,0.6); font-size: 1.2rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'"><i class="fab fa-twitter"></i></a>
+            <a href="#" style="color: rgba(255,255,255,0.6); font-size: 1.2rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'"><i class="fab fa-youtube"></i></a>
+          </div>
         </div>
 
         <!-- Sản phẩm -->
-        <div class="col-md-3 mb-3">
-          <h6>SẢN PHẨM</h6>
+        <div class="col-md-2 mb-4">
+          <h6 style="color: white; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;">Sản phẩm</h6>
           <ul class="list-unstyled">
-            <li><a class="text-light" th:href="@{/giay}">Quần Áo</a></li>
-            <li><a class="text-light" th:href="@{/tuixach}">Phụ Kiện</a></li>
+            <li class="mb-2"><a th:href="@{/quanao}" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Quần Áo</a></li>
+            <li class="mb-2"><a th:href="@{/tuixach}" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Phụ Kiện</a></li>
+            <li class="mb-2"><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Bộ Sưu Tập Mới</a></li>
+            <li class="mb-2"><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Khuyến Mãi</a></li>
+          </ul>
+        </div>
+
+        <!-- Hỗ trợ -->
+        <div class="col-md-2 mb-4">
+          <h6 style="color: white; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;">Hỗ trợ</h6>
+          <ul class="list-unstyled">
+            <li class="mb-2"><a th:href="@{/about}" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Về Chúng Tôi</a></li>
+            <li class="mb-2"><a th:href="@{/lienhe}" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Liên Hệ</a></li>
+            <li class="mb-2"><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Chính Sách Đổi Trả</a></li>
+            <li class="mb-2"><a href="#" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Giao Hàng</a></li>
           </ul>
         </div>
 
         <!-- Liên hệ nhanh -->
-        <div class="col-md-3 mb-3">
-          <h6>LIÊN HỆ NHANH</h6>
-          <form th:action="@{/user/contacts/form}" method="post" class="contact-quick-form">
-            <div class="mb-2">
-              <input type="text" class="form-control form-control-sm" name="name" placeholder="Tên của bạn" required>
-            </div>
-            <div class="mb-2">
-              <input type="email" class="form-control form-control-sm" name="email" placeholder="Email" required>
-            </div>
-            <div class="mb-2">
-              <textarea class="form-control form-control-sm" name="message" rows="2" placeholder="Câu hỏi..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">Gửi</button>
-          </form>
+        <div class="col-md-4 mb-4">
+          <h6 style="color: white; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;">Liên Hệ</h6>
+          <ul class="list-unstyled" style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">
+            <li class="mb-3"><i class="fas fa-map-marker-alt mr-2" style="color: #6C5CE7;"></i> 123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh</li>
+            <li class="mb-3"><i class="fas fa-phone mr-2" style="color: #6C5CE7;"></i> 1900 1234 567</li>
+            <li class="mb-3"><i class="fas fa-envelope mr-2" style="color: #6C5CE7;"></i> support@shopfashion.com</li>
+          </ul>
         </div>
       </div>
 
-      <hr class="bg-light">
+      <hr style="border-color: rgba(255,255,255,0.1); margin: 30px 0;">
 
-      <!-- Bản quyền + MXH -->
-      <div class="row">
+      <div class="row pb-4">
         <div class="col-md-6">
-          <p class="mb-0">&copy; 2025 ShopFashion. All Rights Reserved.</p>
+          <p class="mb-0" style="color: rgba(255,255,255,0.4); font-size: 0.85rem;">
+            &copy; 2025 ShopFashion. All Rights Reserved.
+          </p>
         </div>
-        <div class="col-md-3 text-center">
-          <a href="/admin/login" class="text-muted small">
+        <div class="col-md-6 text-md-right">
+          <a href="/admin/login" class="small" style="color: rgba(255,255,255,0.4); text-decoration: none; transition: all 0.3s;" onmouseover="this.style.color='#6C5CE7'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">
             <i class="fas fa-shield-alt"></i> Admin Panel
           </a>
-        </div>
-        <div class="col-md-3 text-md-right">
-          <a href="#" class="text-light mr-2"><i class="fa fa-facebook"></i></a>
-          <a href="#" class="text-light mr-2"><i class="fa fa-twitter"></i></a>
-          <a href="#" class="text-light mr-2"><i class="fa fa-dribbble"></i></a>
-          <a href="#" class="text-light"><i class="fa fa-linkedin"></i></a>
         </div>
       </div>
     </div>

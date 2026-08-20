@@ -26,7 +26,7 @@ public interface AdminActivityRepository extends JpaRepository<AdminActivity, Lo
             LocalDateTime endDate);
 
     // Đếm hoạt động hôm nay
-    @Query("SELECT COUNT(a) FROM AdminActivity a WHERE DATE(a.createdAt) = CURRENT_DATE")
+    @Query("SELECT COUNT(a) FROM AdminActivity a WHERE a.createdAt >= CURRENT_DATE AND a.createdAt < CURRENT_DATE + 1 DAY")
     long countTodayActivities();
 
     // Đếm hoạt động theo action

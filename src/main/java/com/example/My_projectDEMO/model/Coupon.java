@@ -3,7 +3,6 @@ package com.example.My_projectDEMO.model;
 import java.time.LocalDateTime;
 import jakarta.persistence.*;
 
-
 @Entity
 @Table(name = "coupons")
 public class Coupon {
@@ -18,6 +17,7 @@ public class Coupon {
     @Enumerated(EnumType.STRING)
     private CouponType type;
 
+    @Column(name = "coupon_value")
     private Double value;
     private Double minOrderAmount;
 
@@ -27,6 +27,7 @@ public class Coupon {
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
 
+    @Column(name = "coupon_active")
     @Enumerated(EnumType.STRING)
     private Active active = Active.ON;
 
